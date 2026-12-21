@@ -69,13 +69,13 @@ void drawSignal(uint8_t y, const String& name, int rssi, bool secured) {
 void drawDashboard(bool ethernetReady, bool ethernetLink,
                    bool sdReady, int wifiCount, int bleCount,
                    uint32_t uptimeSeconds, uint32_t freeHeap) {
-    drawHeader("OVERVIEW", DASHBOARD);
-    drawCard(0, 35, 62, 31, "ETHERNET", ethernetReady ? "DHCP OK" : (ethernetLink ? "LINK ONLY" : "NO LINK"));
-    drawCard(66, 35, 62, 31, "WI-FI", String(wifiCount) + " FOUND");
-    drawCard(0, 71, 62, 31, "BLUETOOTH", String(bleCount) + " FOUND");
-    drawCard(66, 71, 62, 31, "STORAGE", sdReady ? "READY" : "OFFLINE");
+    drawHeader("PAINEL GERAL", DASHBOARD);
+    drawCard(0, 35, 62, 31, "ETHERNET", ethernetReady ? "IP OK" : (ethernetLink ? "SEM IP" : "SEM LINK"));
+    drawCard(66, 35, 62, 31, "WI-FI", String(wifiCount) + " REDES");
+    drawCard(0, 71, 62, 31, "BLUETOOTH", String(bleCount) + " DISP.");
+    drawCard(66, 71, 62, 31, "MICROSD", sdReady ? "PRONTA" : "OFFLINE");
     display.setCursor(0, 106);
-    display.print(F("UP "));
+    display.print(F("TEMPO "));
     display.print(uptimeSeconds / 3600);
     display.print(F("h "));
     display.print((uptimeSeconds / 60) % 60);
@@ -90,23 +90,23 @@ void drawEthernet(bool ready, bool link, const String& ip,
                   const String& gateway, const String& subnet,
                   const String& dns) {
     drawHeader("ETHERNET / W5500", ETHERNET);
-    drawRow(36, "LINK", link ? "CONNECTED" : "DISCONNECTED");
-    drawRow(50, "DHCP", ready ? "LEASED" : "WAITING");
+    drawRow(36, "LIGACAO", link ? "LIGADO" : "SEM LINK");
+    drawRow(50, "DHCP", ready ? "ATRIBUIDO" : "A AGUARDAR");
     drawRow(64, "IP", ip);
     drawRow(78, "GATEWAY", gateway);
-    drawRow(92, "MASK", subnet);
+    drawRow(92, "MASCARA", subnet);
     drawRow(106, "DNS", dns);
 }
 
 void drawWifi(int count) {
-    drawHeader("WI-FI SCAN", WIFI);
+    drawHeader("SCAN WI-FI", WIFI);
     if (count == 0) {
         display.setCursor(0, 43);
-        display.print(F("No results yet."));
+        display.print(F("Sem resultados."));
         display.setCursor(0, 60);
-        display.print(F("Press W in Serial"));
+        display.print(F("Prima W no Serial"));
         display.setCursor(0, 73);
-        display.print(F("Monitor to scan."));
+        display.print(F("para pesquisar."));
     } else {
         for (int i = 0; i < count && i < 5; ++i) {
             drawSignal(36 + i * 15, WifiManager::networkName(i),
@@ -114,7 +114,7 @@ void drawWifi(int count) {
         }
         display.setCursor(0, 108);
         display.print(count);
-        display.print(F(" networks stored"));
+        display.print(F(" redes (* protegida)"));
     }
 }
 
@@ -136,26 +136,26 @@ void drawBluetooth(int count) {
         }
         display.setCursor(0, 108);
         display.print(count);
-        display.print(F(" devices stored"));
+        display.print(F(" dispositivos"));
     }
 }
 
 void drawStorage(bool sdReady, uint32_t capacityMB) {
-    drawHeader("STORAGE", STORAGE);
-    drawRow(38, "CARD", sdReady ? "MOUNTED" : "NOT FOUND");
-    drawRow(54, "CAPACITY", sdReady ? String(capacityMB) + " MB" : "--");
-    drawRow(70, "FORMAT", "FAT16 / FAT32");
-    drawRow(86, "LOG FILE", "/cranet_log.txt");
-    drawRow(102, "LOGGING", sdReady ? "ENABLED" : "DISABLED");
+    drawHeader("ARMAZENAMENTO", STORAGE);
+    drawRow(38, "CARTAO", sdReady ? "MONTADO" : "NAO DETETADO");
+    drawRow(54, "CAPACIDADE", sdReady ? String(capacityMB) + " MB" : "--");
+    drawRow(70, "FORMATO", "FAT16 / FAT32");
+    drawRow(86, "REGISTO", "/cranet_log.txt");
+    drawRow(102, "REGISTOS", sdReady ? "ATIVOS" : "INATIVOS");
 }
 
 void drawSystem(uint32_t uptimeSeconds, uint32_t freeHeap) {
-    drawHeader("SYSTEM STATUS", SYSTEM);
+    drawHeader("ESTADO DO SISTEMA", SYSTEM);
     drawRow(38, "CHIP", "ESP32-C6");
-    drawRow(54, "UPTIME", String(uptimeSeconds) + " s");
-    drawRow(70, "FREE RAM", String(freeHeap / 1024) + " KB");
-    drawRow(86, "BATTERY", "NO SENSOR");
-    drawRow(102, "INPUT", "SERIAL / DEV");
+    drawRow(54, "TEMPO", String(uptimeSeconds) + " s");
+    drawRow(70, "RAM LIVRE", String(freeHeap / 1024) + " KB");
+    drawRow(86, "BATERIA", "SEM SENSOR");
+    drawRow(102, "ENTRADA", "SERIAL / DEV");
 }
 }
 
