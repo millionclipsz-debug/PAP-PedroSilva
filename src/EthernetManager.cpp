@@ -8,22 +8,20 @@ bool ethernetReady = false;
 bool ethernetLink = false;
 uint32_t lastStatusReport = 0;
 uint32_t lastRetry = 0;
+bool dnsResolved = false;
 byte deviceMac[] = { 0x02, 0xC6, 0xCA, 0x00, 0x00, 0x01 };
 
 void printNetworkDetails() {
-    Serial.print(F("[ETH] IP: "));
-    Serial.println(Ethernet.localIP());
-    Serial.print(F("[ETH] Gateway: "));
-    Serial.println(Ethernet.gatewayIP());
-    Serial.print(F("[ETH] Mascara: "));
-    Serial.println(Ethernet.subnetMask());
-    Serial.print(F("[ETH] DNS: "));
-    Serial.println(Ethernet.dnsServerIP());
+    Serial.print(F("[ETH] IP: "));      Serial.println(Ethernet.localIP());
+    Serial.print(F("[ETH] Gateway: ")); Serial.println(Ethernet.gatewayIP());
+    Serial.print(F("[ETH] Mask: "));    Serial.println(Ethernet.subnetMask());
+    Serial.print(F("[ETH] DNS: "));     Serial.println(Ethernet.dnsServerIP());
 }
 
 void runDnsTest() {
     IPAddress resolved;
-    if (Ethernet.hostByName("example.com", resolved) == 1) {
+    dnsResolved = Ethernet.hostByName("example.com", resolved) == 1;
+    if (dnsResolved) {
         Serial.print(F("[ETH][DNS] example.com -> "));
         Serial.println(resolved);
     } else {
@@ -32,16 +30,17 @@ void runDnsTest() {
 }
 
 bool acquireNetwork() {
-    Serial.println(F("[ETH] A pedir endereco por DHCP..."));
+    Serial.println(F("[ETH] DHCP: a solicitar endereco..."));
     if (Ethernet.begin(deviceMac, 15000, 4000) == 0) {
-        Serial.println(F("[ETH] DHCP falhou. Verificar router/servidor DHCP."));
+        ethernetReady = false;
+        Serial.println(F("[ETH] DHCP falhou. Verificar router e servidor DHCP."));
         return false;
     }
     ethernetReady = true;
-    ethernetLink = true;
+    ethernetLink = Ethernet.linkStatus() == LinkON;
     printNetworkDetails();
     runDnsTest();
-    Serial.println(F("[ETH] Rede inicializada."));
+    Serial.println(F("[ETH] Interface inicializada."));
     return true;
 }
 }
@@ -50,6 +49,7 @@ namespace EthernetManager {
 bool begin() {
     ethernetReady = false;
     ethernetLink = false;
+    dnsResolved = false;
     lastRetry = millis();
 
     pinMode(CranetConfig::PIN_W5500_CS, OUTPUT);
@@ -63,48 +63,52 @@ bool begin() {
     digitalWrite(CranetConfig::PIN_W5500_RST, HIGH);
     delay(250);
 
-    // Reutiliza o bus SPI iniciado pelo StorageManager.
+    // SPI foi iniciado pelo StorageManager; o W5500 usa o mesmo bus.
     Ethernet.init(CranetConfig::PIN_W5500_CS);
 
-    Serial.println(F("[ETH] A verificar controlador W5500..."));
+    Serial.println(F("[ETH] A verificar W5500..."));
     if (Ethernet.hardwareStatus() == EthernetNoHardware) {
-        Serial.println(F("[ETH] W5500 nao detetado. Verificar SPI, CS e alimentacao."));
+        Serial.println(F("[ETH] W5500 nao detetado. Verificar SPI, CS e 3V3."));
         return false;
     }
-
     Serial.println(F("[ETH] W5500 detetado."));
-    if (Ethernet.linkStatus() == LinkOFF) {
-        Serial.println(F("[ETH] Sem link. O firmware vai voltar a tentar automaticamente."));
+    if (Ethernet.linkStatus() != LinkON) {
+        Serial.println(F("[ETH] Sem cabo/link. A aguardar ligacao."));
         return false;
     }
     return acquireNetwork();
 }
 
 void update() {
+    if (Ethernet.hardwareStatus() == EthernetNoHardware) {
+        ethernetReady = false;
+        ethernetLink = false;
+        return;
+    }
+
+    const bool linkNow = Ethernet.linkStatus() == LinkON;
+    if (linkNow != ethernetLink) {
+        ethernetLink = linkNow;
+        Serial.printf("[ETH] Link %s\n", ethernetLink ? "UP" : "DOWN");
+        if (!ethernetLink) ethernetReady = false;
+        else {
+            Serial.println(F("[ETH] Link restabelecido; a renovar DHCP."));
+            acquireNetwork();
+        }
+    }
+
     if (!ethernetReady) {
-        // Permite ligar o cabo depois do arranque sem reiniciar o CRANET.
-        if (millis() - lastRetry >= 10000) {
+        if (ethernetLink && millis() - lastRetry >= 10000) {
             lastRetry = millis();
-            if (Ethernet.hardwareStatus() != EthernetNoHardware &&
-                Ethernet.linkStatus() == LinkON) {
-                Serial.println(F("[ETH] Link detetado; a tentar DHCP novamente."));
-                acquireNetwork();
-            }
+            acquireNetwork();
         }
         return;
     }
 
     Ethernet.maintain();
-    const bool currentLink = Ethernet.linkStatus() == LinkON;
-    if (currentLink != ethernetLink) {
-        ethernetLink = currentLink;
-        Serial.printf("[ETH] Link: %s\n", ethernetLink ? "UP" : "DOWN");
-        if (ethernetLink) printNetworkDetails();
-    }
-
-    if (ethernetLink && millis() - lastStatusReport >= 15000) {
+    if (millis() - lastStatusReport >= 30000) {
         lastStatusReport = millis();
-        Serial.print(F("[ETH] IP atual: "));
+        Serial.print(F("[ETH] IP: "));
         Serial.println(Ethernet.localIP());
     }
 }
@@ -113,7 +117,19 @@ bool isReady() { return ethernetReady; }
 bool hasLink() { return ethernetLink; }
 
 String statusText() {
-    if (!ethernetReady) return "ETH offline";
-    return String("ETH ") + Ethernet.localIP().toString();
+    if (!ethernetReady) return "OFFLINE";
+    return Ethernet.localIP().toString();
 }
-} // namespace EthernetManager
+String ipText() {
+    return ethernetReady ? Ethernet.localIP().toString() : String("0.0.0.0");
+}
+String gatewayText() {
+    return ethernetReady ? Ethernet.gatewayIP().toString() : String("--");
+}
+String subnetText() {
+    return ethernetReady ? Ethernet.subnetMask().toString() : String("--");
+}
+String dnsText() {
+    return ethernetReady ? Ethernet.dnsServerIP().toString() : String("--");
+}
+}
