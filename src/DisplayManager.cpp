@@ -122,11 +122,11 @@ void drawBluetooth(int count) {
     drawHeader("BLUETOOTH LE", BLUETOOTH);
     if (count == 0) {
         display.setCursor(0, 43);
-        display.print(F("No results yet."));
+        display.print(F("Sem resultados."));
         display.setCursor(0, 60);
-        display.print(F("Press B in Serial"));
+        display.print(F("Prima B no Serial"));
         display.setCursor(0, 73);
-        display.print(F("Monitor to scan."));
+        display.print(F("para pesquisar."));
     } else {
         for (int i = 0; i < count && i < 5; ++i) {
             display.setCursor(0, 36 + i * 15);
