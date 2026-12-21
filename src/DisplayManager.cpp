@@ -38,7 +38,7 @@ void drawHeader(const char* title, uint8_t page) {
 void drawFooter() {
     display.drawFastHLine(0, 116, 128, UI_WHITE);
     display.setCursor(0, 119);
-    display.print(F("N/P  MENU     W/B  SCAN"));
+    display.print(F("N/P MENU  W/B SCAN"));
 }
 
 void drawRow(uint8_t y, const char* label, const String& value) {
