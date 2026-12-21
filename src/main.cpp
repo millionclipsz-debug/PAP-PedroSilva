@@ -4,48 +4,85 @@
 #include "DisplayManager.h"
 #include "StorageManager.h"
 #include "EthernetManager.h"
+#include "WifiManager.h"
+#include "InputManager.h"
+
+DisplayManager::Screen currentScreen = DisplayManager::DASHBOARD;
+bool oledOk = false;
+bool sdOk = false;
+bool ethOk = false;
+uint32_t lastRefresh = 0;
+uint32_t lastHeartbeat = 0;
+
+void renderCurrentScreen() {
+    DisplayManager::render(currentScreen, ethOk, EthernetManager::hasLink(),
+        ethOk ? EthernetManager::statusText().substring(4) : String("--"),
+        sdOk, WifiManager::networkCount(), millis() / 1000, ESP.getFreeHeap());
+}
+
+void handleInput(char key) {
+    if (key >= '1' && key <= '5') {
+        currentScreen = static_cast<DisplayManager::Screen>(key - '1');
+    } else if (key == 'n' || key == 'N') {
+        currentScreen = static_cast<DisplayManager::Screen>(
+            (currentScreen + 1) % DisplayManager::SCREEN_COUNT);
+    } else if (key == 'p' || key == 'P') {
+        currentScreen = static_cast<DisplayManager::Screen>(
+            (currentScreen + DisplayManager::SCREEN_COUNT - 1) %
+            DisplayManager::SCREEN_COUNT);
+    } else if (key == 'w' || key == 'W') {
+        WifiManager::scan();
+        currentScreen = DisplayManager::WIFI;
+    } else if (key == 'r' || key == 'R') {
+        renderCurrentScreen();
+    }
+    renderCurrentScreen();
+}
 
 void setup() {
     Serial.begin(CranetConfig::SERIAL_BAUD);
     delay(700);
-
     BoardDiagnostics::printBootInfo();
 
-    const bool oledOk = DisplayManager::begin();
-    if (oledOk) DisplayManager::showBootScreen("A iniciar diagnosticos...");
+    oledOk = DisplayManager::begin();
+    if (oledOk) DisplayManager::showBootScreen("A iniciar modulos...");
 
     BoardDiagnostics::scanI2C();
 
-    // A SD inicia primeiro; W5500 e SD partilham o mesmo bus SPI.
-    const bool sdOk = StorageManager::begin();
-    const bool ethOk = EthernetManager::begin();
+    // SPI bus is initialized once by SD; W5500 uses its own CS on same bus.
+    sdOk = StorageManager::begin();
+    ethOk = EthernetManager::begin();
+    WifiManager::begin();
+    InputManager::begin();
 
     Serial.println(F("------------------------------------"));
-    Serial.printf("[RESULTADO] OLED: %s\n", oledOk ? "OK" : "FALHA");
-    Serial.printf("[RESULTADO] microSD: %s\n", sdOk ? "OK" : "FALHA");
-    Serial.printf("[RESULTADO] W5500: %s\n", ethOk ? "OK" : "FALHA/SEM LINK"));
-    Serial.println(F("[SISTEMA] Bring-up concluido; validar em hardware real."));
+    Serial.printf("[BOOT] OLED: %s | SD: %s | W5500: %s\n",
+        oledOk ? "OK" : "FALHA", sdOk ? "OK" : "FALHA",
+        ethOk ? "OK" : "SEM LINK/IP");
+    Serial.println(F("[INPUT] Serial fallback ativo ate confirmar o teclado fisico."));
+    StorageManager::appendLog(String("BOOT,OLED=") + oledOk +
+        ",SD=" + sdOk + ",ETH=" + ethOk);
 
-    if (oledOk) {
-        String summary = String("OLED: ") + (oledOk ? "OK" : "falhou");
-        summary += String("\nSD: ") + (sdOk ? "OK" : "falhou");
-        summary += String("\nW5500: ") + (ethOk ? "OK" : "sem link/IP");
-        DisplayManager::showMessage("CRANET-C6 / TESTE", summary.c_str());
-    }
+    renderCurrentScreen();
 }
 
 void loop() {
-    static uint32_t lastReport = 0;
-    const uint32_t now = millis();
-
     EthernetManager::update();
+    const char key = InputManager::poll();
+    if (key) handleInput(key);
 
-    if (now - lastReport >= 5000) {
-        lastReport = now;
-        Serial.printf("[HEARTBEAT] uptime=%lu s | heap=%u bytes | %s\n",
-                      static_cast<unsigned long>(now / 1000),
-                      ESP.getFreeHeap(),
-                      EthernetManager::statusText().c_str());
+    const uint32_t now = millis();
+    if (now - lastRefresh >= 1000) {
+        lastRefresh = now;
+        renderCurrentScreen();
     }
-    delay(20);
+
+    if (now - lastHeartbeat >= 60000) {
+        lastHeartbeat = now;
+        StorageManager::appendLog(String("HEARTBEAT,heap=") + ESP.getFreeHeap() +
+                                  ",eth=" + EthernetManager::statusText());
+        Serial.printf("[SYSTEM] uptime=%lu s | heap=%u bytes\n",
+            static_cast<unsigned long>(now / 1000), ESP.getFreeHeap());
+    }
+    delay(10);
 }
