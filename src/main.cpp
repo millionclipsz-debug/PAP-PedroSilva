@@ -3,6 +3,7 @@
 #include "BoardDiagnostics.h"
 #include "DisplayManager.h"
 #include "StorageManager.h"
+#include "EthernetManager.h"
 
 void setup() {
     Serial.begin(CranetConfig::SERIAL_BAUD);
@@ -11,27 +12,25 @@ void setup() {
     BoardDiagnostics::printBootInfo();
 
     const bool oledOk = DisplayManager::begin();
-    if (oledOk) {
-        DisplayManager::showBootScreen("A iniciar diagnosticos...");
-    }
+    if (oledOk) DisplayManager::showBootScreen("A iniciar diagnosticos...");
 
     BoardDiagnostics::scanI2C();
 
+    // A SD inicia primeiro; W5500 e SD partilham o mesmo bus SPI.
     const bool sdOk = StorageManager::begin();
+    const bool ethOk = EthernetManager::begin();
 
     Serial.println(F("------------------------------------"));
     Serial.printf("[RESULTADO] OLED: %s\n", oledOk ? "OK" : "FALHA");
     Serial.printf("[RESULTADO] microSD: %s\n", sdOk ? "OK" : "FALHA");
-    Serial.println(F("[W5500] Integracao prevista para a proxima fase."));
-    Serial.println(F("[SISTEMA] Bring-up concluido."));
-    Serial.println(F("Pinout Waveshare N8-M revisto; confirmar ligacoes fisicas."));
+    Serial.printf("[RESULTADO] W5500: %s\n", ethOk ? "OK" : "FALHA/SEM LINK"));
+    Serial.println(F("[SISTEMA] Bring-up concluido; validar em hardware real."));
 
     if (oledOk) {
-        DisplayManager::showMessage(
-            "CRANET-C6 / TESTE",
-            sdOk ? "OLED: OK\nSD: OK\nW5500: pendente"
-                 : "OLED: OK\nSD: falhou\nW5500: pendente"
-        );
+        String summary = String("OLED: ") + (oledOk ? "OK" : "falhou");
+        summary += String("\nSD: ") + (sdOk ? "OK" : "falhou");
+        summary += String("\nW5500: ") + (ethOk ? "OK" : "sem link/IP");
+        DisplayManager::showMessage("CRANET-C6 / TESTE", summary.c_str());
     }
 }
 
@@ -39,12 +38,14 @@ void loop() {
     static uint32_t lastReport = 0;
     const uint32_t now = millis();
 
+    EthernetManager::update();
+
     if (now - lastReport >= 5000) {
         lastReport = now;
-        Serial.printf("[HEARTBEAT] uptime=%lu s | heap=%u bytes\n",
+        Serial.printf("[HEARTBEAT] uptime=%lu s | heap=%u bytes | %s\n",
                       static_cast<unsigned long>(now / 1000),
-                      ESP.getFreeHeap());
+                      ESP.getFreeHeap(),
+                      EthernetManager::statusText().c_str());
     }
-
     delay(20);
 }
