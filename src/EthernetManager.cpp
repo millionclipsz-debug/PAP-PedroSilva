@@ -8,6 +8,8 @@ bool ethernetReady = false;
 bool ethernetLink = false;
 uint32_t lastStatusReport = 0;
 uint32_t lastRetry = 0;
+uint32_t lastLinkPoll = 0;
+uint32_t lastDhcpMaintain = 0;
 bool dnsResolved = false;
 byte deviceMac[] = { 0x02, 0xC6, 0xCA, 0x00, 0x00, 0x01 };
 
@@ -81,6 +83,9 @@ bool begin() {
 }
 
 void update() {
+    if (millis() - lastLinkPoll < 500) return;
+    lastLinkPoll = millis();
+
     if (Ethernet.hardwareStatus() == EthernetNoHardware) {
         ethernetReady = false;
         ethernetLink = false;
@@ -106,7 +111,10 @@ void update() {
         return;
     }
 
-    Ethernet.maintain();
+    if (millis() - lastDhcpMaintain >= 1000) {
+        lastDhcpMaintain = millis();
+        Ethernet.maintain();
+    }
     if (millis() - lastStatusReport >= 30000) {
         lastStatusReport = millis();
         Serial.print(F("[ETH] IP: "));
