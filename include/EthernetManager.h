@@ -1,5 +1,4 @@
 #pragma once
-
 #include <Arduino.h>
 
 namespace EthernetManager {
@@ -8,4 +7,8 @@ namespace EthernetManager {
     bool isReady();
     bool hasLink();
     String statusText();
+    String ipText();
+    String gatewayText();
+    String subnetText();
+    String dnsText();
 }
