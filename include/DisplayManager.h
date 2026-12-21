@@ -2,11 +2,11 @@
 #include <Arduino.h>
 
 namespace DisplayManager {
-    enum Screen : uint8_t { DASHBOARD, ETHERNET, WIFI, STORAGE, SYSTEM, SCREEN_COUNT };
+    enum Screen : uint8_t { DASHBOARD, ETHERNET, WIFI, BLUETOOTH, STORAGE, SYSTEM, SCREEN_COUNT };
     bool begin();
     void showBootScreen(const char* status);
     void showMessage(const char* title, const char* message);
     void render(Screen screen, bool ethernetReady, bool ethernetLink,
-                const String& ip, bool sdReady, int wifiCount,
+                const String& ip, bool sdReady, int wifiCount, int bleCount,
                 uint32_t uptimeSeconds, uint32_t freeHeap);
 }
