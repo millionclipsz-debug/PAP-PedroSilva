@@ -1,32 +1,163 @@
 #include "DisplayManager.h"
+#include "WifiManager.h"
+#include "BleManager.h"
 #include "cranet_config.h"
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1327.h>
 
 namespace {
+constexpr uint16_t UI_WHITE = SSD1327_WHITE;
 Adafruit_SSD1327 display(128, 128, &Wire, -1);
 bool displayReady = false;
 uint8_t detectedAddress = CranetConfig::OLED_I2C_ADDRESS;
 
-void header(const char* title, uint8_t page) {
-    display.clearDisplay();
-    display.setTextSize(1);
-    display.setCursor(0, 0);
-    display.print(F("CRANET-C6"));
-    display.setCursor(91, 0);
-    display.printf("%u/6", page + 1);
-    display.drawLine(0, 12, 127, 12, SSD1327_WHITE);
-    display.setCursor(0, 18);
-    display.println(title);
-    display.drawLine(0, 29, 127, 29, SSD1327_WHITE);
+String clipped(const String& value, size_t maxChars) {
+    if (value.length() <= maxChars) return value;
+    if (maxChars < 2) return value.substring(0, maxChars);
+    return value.substring(0, maxChars - 1) + "~";
 }
 
-void line(uint8_t y, const char* label, const String& value) {
+void drawHeader(const char* title, uint8_t page) {
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(UI_WHITE);
+    display.setTextWrap(false);
+    display.setCursor(0, 1);
+    display.print(F("CRANET"));
+    display.setCursor(91, 1);
+    if (page + 1 < 10) display.print('0');
+    display.print(page + 1);
+    display.print(F("/06"));
+    display.drawFastHLine(0, 11, 128, UI_WHITE);
+    display.setCursor(0, 17);
+    display.print(title);
+    display.drawFastHLine(0, 28, 128, UI_WHITE);
+}
+
+void drawFooter() {
+    display.drawFastHLine(0, 116, 128, UI_WHITE);
+    display.setCursor(0, 119);
+    display.print(F("N/P  MENU     W/B  SCAN"));
+}
+
+void drawRow(uint8_t y, const char* label, const String& value) {
     display.setCursor(0, y);
     display.print(label);
-    display.setCursor(48, y);
-    display.println(value);
+    display.setCursor(47, y);
+    display.print(clipped(value, 13));
+}
+
+void drawCard(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
+              const char* label, const String& value) {
+    display.drawRect(x, y, w, h, UI_WHITE);
+    display.setCursor(x + 4, y + 3);
+    display.print(label);
+    display.setCursor(x + 4, y + 16);
+    display.print(clipped(value, (w - 8) / 6));
+}
+
+void drawSignal(uint8_t y, const String& name, int rssi, bool secured) {
+    display.setCursor(0, y);
+    display.print(clipped(name, 14));
+    display.setCursor(88, y);
+    display.print(rssi);
+    display.print(F("dB"));
+    display.setCursor(116, y);
+    display.print(secured ? '*' : 'o');
+}
+
+void drawDashboard(bool ethernetReady, bool ethernetLink,
+                   bool sdReady, int wifiCount, int bleCount,
+                   uint32_t uptimeSeconds, uint32_t freeHeap) {
+    drawHeader("OVERVIEW", DASHBOARD);
+    drawCard(0, 35, 62, 31, "ETHERNET", ethernetLink ? "LINK UP" : "NO LINK");
+    drawCard(66, 35, 62, 31, "WI-FI", String(wifiCount) + " FOUND");
+    drawCard(0, 71, 62, 31, "BLUETOOTH", String(bleCount) + " FOUND");
+    drawCard(66, 71, 62, 31, "STORAGE", sdReady ? "READY" : "OFFLINE");
+    display.setCursor(0, 106);
+    display.print(F("UP "));
+    display.print(uptimeSeconds / 3600);
+    display.print(F("h "));
+    display.print((uptimeSeconds / 60) % 60);
+    display.print(F("m"));
+    display.setCursor(76, 106);
+    display.print(F("RAM "));
+    display.print(freeHeap / 1024);
+    display.print(F(" KB"));
+    (void)ethernetReady;
+}
+
+void drawEthernet(bool ready, bool link, const String& ip,
+                  const String& gateway, const String& subnet,
+                  const String& dns) {
+    drawHeader("ETHERNET / W5500", ETHERNET);
+    drawRow(36, "LINK", link ? "CONNECTED" : "DISCONNECTED");
+    drawRow(50, "DHCP", ready ? "LEASED" : "WAITING");
+    drawRow(64, "IP", ip);
+    drawRow(78, "GATEWAY", gateway);
+    drawRow(92, "MASK", subnet);
+    drawRow(106, "DNS", dns);
+}
+
+void drawWifi(int count) {
+    drawHeader("WI-FI SCAN", WIFI);
+    if (count == 0) {
+        display.setCursor(0, 43);
+        display.print(F("No results yet."));
+        display.setCursor(0, 60);
+        display.print(F("Press W in Serial"));
+        display.setCursor(0, 73);
+        display.print(F("Monitor to scan."));
+    } else {
+        for (int i = 0; i < count && i < 5; ++i) {
+            drawSignal(36 + i * 15, WifiManager::networkName(i),
+                       WifiManager::networkRssi(i), !WifiManager::networkIsOpen(i));
+        }
+        display.setCursor(0, 108);
+        display.print(count);
+        display.print(F(" networks stored"));
+    }
+}
+
+void drawBluetooth(int count) {
+    drawHeader("BLUETOOTH LE", BLUETOOTH);
+    if (count == 0) {
+        display.setCursor(0, 43);
+        display.print(F("No results yet."));
+        display.setCursor(0, 60);
+        display.print(F("Press B in Serial"));
+        display.setCursor(0, 73);
+        display.print(F("Monitor to scan."));
+    } else {
+        for (int i = 0; i < count && i < 5; ++i) {
+            display.setCursor(0, 36 + i * 15);
+            display.print(clipped(BleManager::deviceName(i), 15));
+            display.setCursor(96, 36 + i * 15);
+            display.print(BleManager::deviceRssi(i));
+        }
+        display.setCursor(0, 108);
+        display.print(count);
+        display.print(F(" devices stored"));
+    }
+}
+
+void drawStorage(bool sdReady, uint32_t capacityMB) {
+    drawHeader("STORAGE", STORAGE);
+    drawRow(38, "CARD", sdReady ? "MOUNTED" : "NOT FOUND");
+    drawRow(54, "CAPACITY", sdReady ? String(capacityMB) + " MB" : "--");
+    drawRow(70, "FORMAT", "FAT16 / FAT32");
+    drawRow(86, "LOG FILE", "/cranet_log.txt");
+    drawRow(102, "LOGGING", sdReady ? "ENABLED" : "DISABLED");
+}
+
+void drawSystem(uint32_t uptimeSeconds, uint32_t freeHeap) {
+    drawHeader("SYSTEM STATUS", SYSTEM);
+    drawRow(38, "CHIP", "ESP32-C6");
+    drawRow(54, "UPTIME", String(uptimeSeconds) + " s");
+    drawRow(70, "FREE RAM", String(freeHeap / 1024) + " KB");
+    drawRow(86, "BATTERY", "NO SENSOR");
+    drawRow(102, "INPUT", "SERIAL / DEV");
 }
 }
 
@@ -46,9 +177,7 @@ bool begin() {
         return false;
     }
     display.clearDisplay();
-    display.setTextColor(SSD1327_WHITE);
-    display.setTextSize(1);
-    display.setTextWrap(true);
+    display.setTextColor(UI_WHITE);
     display.display();
     Serial.printf("[OLED] SSD1327 pronto em 0x%02X.\n", detectedAddress);
     return true;
@@ -57,17 +186,19 @@ bool begin() {
 void showBootScreen(const char* status) {
     if (!displayReady) return;
     display.clearDisplay();
+    display.setTextColor(UI_WHITE);
+    display.setTextWrap(false);
     display.setTextSize(2);
-    display.setCursor(4, 8);
-    display.println(F("CRANET"));
+    display.setCursor(8, 24);
+    display.print(F("CRANET"));
     display.setTextSize(1);
-    display.setCursor(4, 38);
-    display.println(F("ESP32-C6"));
-    display.drawLine(4, 54, 123, 54, SSD1327_WHITE);
-    display.setCursor(4, 66);
-    display.println(status);
-    display.setCursor(4, 112);
-    display.println(F("PAP / firmware"));
+    display.setCursor(8, 52);
+    display.print(F("NETWORK TOOL"));
+    display.drawFastHLine(8, 66, 112, UI_WHITE);
+    display.setCursor(8, 78);
+    display.print(status);
+    display.setCursor(8, 108);
+    display.print(F("ESP32-C6  /  PAP"));
     display.display();
 }
 
@@ -75,71 +206,47 @@ void showMessage(const char* title, const char* message) {
     if (!displayReady) return;
     display.clearDisplay();
     display.setTextSize(1);
+    display.setTextColor(UI_WHITE);
     display.setCursor(0, 0);
-    display.println(title);
-    display.drawLine(0, 12, 127, 12, SSD1327_WHITE);
-    display.setCursor(0, 22);
-    display.println(message);
+    display.print(title);
+    display.drawFastHLine(0, 12, 128, UI_WHITE);
+    display.setCursor(0, 24);
+    display.print(message);
     display.display();
 }
 
 void render(Screen screen, bool ethernetReady, bool ethernetLink,
-            const String& ip, bool sdReady, int wifiCount, int bleCount,
-            uint32_t uptimeSeconds, uint32_t freeHeap) {
+            const String& ip, const String& gateway, const String& subnet,
+            const String& dns, bool sdReady, uint32_t sdCapacityMB,
+            int wifiCount, int bleCount, uint32_t uptimeSeconds,
+            uint32_t freeHeap) {
     if (!displayReady) return;
+
     switch (screen) {
     case DASHBOARD:
-        header("PAINEL PRINCIPAL", DASHBOARD);
-        line(38, "ETH", ethernetLink ? "LINK OK" : "SEM LINK");
-        line(51, "IP", ethernetReady ? ip : "--");
-        line(64, "Wi-Fi", String(wifiCount) + " redes");
-        line(77, "BLE", String(bleCount) + " devices");
-        line(90, "microSD", sdReady ? "PRONTA" : "ERRO");
-        line(108, "UPTIME", String(uptimeSeconds) + " s");
+        drawDashboard(ethernetReady, ethernetLink, sdReady, wifiCount,
+                      bleCount, uptimeSeconds, freeHeap);
         break;
     case ETHERNET:
-        header("ETHERNET / W5500", ETHERNET);
-        line(38, "Link", ethernetLink ? "UP" : "DOWN");
-        line(52, "DHCP", ethernetReady ? "ATRIBUIDO" : "PENDENTE");
-        line(66, "IP", ethernetReady ? ip : "0.0.0.0");
-        line(80, "Ping", "A IMPLEMENTAR");
-        line(94, "DNS", "TESTE NO ARRANQUE");
+        drawEthernet(ethernetReady, ethernetLink, ip, gateway, subnet, dns);
         break;
     case WIFI:
-        header("WI-FI 6", WIFI);
-        line(38, "Estado", "SCAN MANUAL");
-        line(52, "Redes", String(wifiCount));
-        line(66, "Radio", "ATIVO");
-        line(80, "Ligacao", "SEM CREDENCIAIS");
-        line(100, "Serial", "W = SCAN");
+        drawWifi(wifiCount);
         break;
     case BLUETOOTH:
-        header("BLUETOOTH LE", BLUETOOTH);
-        line(38, "Estado", "SCAN MANUAL");
-        line(52, "Devices", String(bleCount));
-        line(66, "Radio", "BLE ATIVO");
-        line(84, "Serial", "B = SCAN");
+        drawBluetooth(bleCount);
         break;
     case STORAGE:
-        header("ARMAZENAMENTO", STORAGE);
-        line(38, "microSD", sdReady ? "MONTADA" : "INDISPONIVEL");
-        line(52, "Registos", sdReady ? "ATIVOS" : "DESATIVADOS");
-        line(66, "Formato", "FAT16/FAT32");
-        line(84, "Ficheiro", "/cranet_log.txt");
+        drawStorage(sdReady, sdCapacityMB);
         break;
     case SYSTEM:
-        header("SISTEMA", SYSTEM);
-        line(38, "CPU", "ESP32-C6");
-        line(52, "Heap", String(freeHeap / 1024) + " KB");
-        line(66, "Uptime", String(uptimeSeconds) + " s");
-        line(80, "Bateria", "SEM SENSOR");
-        line(94, "Teclado", "PENDENTE");
+        drawSystem(uptimeSeconds, freeHeap);
         break;
-    default: break;
+    default:
+        drawHeader("UNKNOWN", 0);
+        break;
     }
-    display.drawLine(0, 119, 127, 119, SSD1327_WHITE);
-    display.setCursor(0, 122);
-    display.print(F("<  MENU  >"));
+    drawFooter();
     display.display();
 }
 }
