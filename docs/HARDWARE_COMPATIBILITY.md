@@ -97,6 +97,14 @@ O W5500 e a microSD partilham o bus SPI com chip-selects separados. Confirmar ta
 5. Confirmar o teclado correto e a interface física do OLED.
 6. Só depois fechar o esquema elétrico, fazer teste de tensão sem ESP32, testar sob carga e integrar a gestão de bateria no firmware.
 
+## Integração simultânea e software
+
+O firmware inicializa o OLED em I2C e partilha um único bus SPI entre microSD e W5500, usando CS independentes. Wi-Fi e Bluetooth LE são rádios integrados no ESP32-C6 e têm módulos de scan no firmware. A navegação atual usa Monitor Série como fallback até o teclado físico ser identificado.
+
+A página [docs/preview.html](preview.html) é uma demonstração de interface; os valores nela apresentados são fictícios.
+
+A monitorização da bateria não está implementada: falta um divisor de tensão ligado a uma entrada ADC. O TP4056 não fornece uma medição de percentagem de bateria.
+
 ## Estado de validação
 
 - [x] Arquitetura de bateria definida como 1S2P.
