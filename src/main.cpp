@@ -71,6 +71,7 @@ void setup() {
 
 void loop() {
     EthernetManager::update();
+    ethOk = EthernetManager::isReady();
     const char key = InputManager::poll();
     if (key) handleInput(key);
 
