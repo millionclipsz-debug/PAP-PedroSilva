@@ -45,7 +45,7 @@ function render(){
  head(pages[page].title);
  if(page===0){
   rect(0,36,128,34,5);t("ETHERNET",7,41);pill(72,39,"ONLINE");t("REDE PRONTA",7,55);
-  metric(0,76,61,"WI-FI","8 redes",true);metric(67,76,61,"BLUETOOTH","3 disp.",true);
+  metric(0,76,61,"WI-FI","8 redes",true);metric(67,76,61,"BT LE","3 disp.",true);
   t("SD OK",2,108);t("0h14m",48,108);t("218KB",91,108);
  }else if(page===1){
   pill(2,36,"LIGADO");kv(55,"IP","192.168.1.120");kv(70,"GATEWAY","192.168.1.1");kv(85,"MASCARA","255.255.255.0");kv(100,"DNS","1.1.1.1");
@@ -54,9 +54,9 @@ function render(){
  }else if(page===3){
   [["Sensor BLE",-48],["Headphones",-63],["Device_03",-79]].forEach((a,i)=>{let y=37+i*15;t(a[0],2,y);t(a[1],92,y);t("d",116,y);hline(y+12)});t("3 dispositivos",2,108);
  }else if(page===4){
-  rect(0,36,128,28,4);g.fillStyle="#fff";g.beginPath();g.arc(9,50,3,0,Math.PI*2);g.fill();t("MICROSD",18,42);t("MONTADO",18,53);kv(72,"CAPACIDADE","14800 MB");kv(87,"FICHEIRO","cranet_log.txt");t("REGISTOS ATIVOS",2,104);
+  rect(0,36,128,28,4);g.fillStyle="#fff";g.beginPath();g.arc(9,50,3,0,Math.PI*2);g.fill();t("MICROSD",18,42);t("MONTADO",18,53);kv(72,"CAPAC.","14800 MB");kv(87,"LOG","cranet_log.txt");t("REGISTOS ATIVOS",2,104);
  }else{
-  metric(0,37,61,"PROCESSADOR","ESP32-C6",true);metric(67,37,61,"MEMORIA LIVRE","218 KB",true);kv(78,"TEMPO ATIVO","872 s");kv(94,"BATERIA","SEM SENSOR");
+  metric(0,37,61,"CPU","ESP32-C6",true);metric(67,37,61,"RAM LIVRE","218 KB",true);kv(78,"UPTIME","872 s");kv(94,"BATERIA","SEM SENSOR");
  }
  foot();document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===page));document.getElementById("pageName").textContent=pages[page].name;
 }
