@@ -26,10 +26,11 @@ bool scan(uint32_t durationMs) {
 
     const int total = results.getCount();
     for (int i = 0; i < total && discoveredDevices < 20; ++i) {
-        const NimBLEAdvertisedDevice device = results.getDevice(i);
-        deviceNames[discoveredDevices] = device.haveName()
-            ? String(device.getName().c_str()) : String("(sem nome)");
-        deviceSignal[discoveredDevices] = device.getRSSI();
+        const NimBLEAdvertisedDevice* device = results.getDevice(i);
+        if (!device) continue;
+        deviceNames[discoveredDevices] = device->haveName()
+            ? String(device->getName().c_str()) : String("(sem nome)");
+        deviceSignal[discoveredDevices] = device->getRSSI();
         Serial.printf("[BLE] %s | %d dBm\n",
             deviceNames[discoveredDevices].c_str(),
             deviceSignal[discoveredDevices]);
