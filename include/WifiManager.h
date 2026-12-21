@@ -7,5 +7,6 @@ namespace WifiManager {
     int networkCount();
     String networkName(int index);
     int networkRssi(int index);
+    bool networkIsOpen(int index);
     bool isScanning();
 }
