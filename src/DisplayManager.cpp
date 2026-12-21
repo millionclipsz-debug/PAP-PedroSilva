@@ -7,7 +7,7 @@
 #include <Adafruit_SSD1327.h>
 
 namespace {
-constexpr uint16_t UI_WHITE = SSD1327_WHITE;
+constexpr uint16_t WHITE = SSD1327_WHITE;
 Adafruit_SSD1327 display(128, 128, &Wire, -1);
 bool displayReady = false;
 uint8_t detectedAddress = CranetConfig::OLED_I2C_ADDRESS;
@@ -18,144 +18,154 @@ String clipped(const String& value, size_t maxChars) {
     return value.substring(0, maxChars - 1) + "~";
 }
 
+void printAt(int16_t x, int16_t y, const String& value, uint8_t size = 1) {
+    display.setTextSize(size);
+    display.setCursor(x, y);
+    display.print(value);
+}
+
 void drawHeader(const char* title, uint8_t page) {
     display.clearDisplay();
-    display.setTextSize(1);
-    display.setTextColor(UI_WHITE);
+    display.setTextColor(WHITE);
     display.setTextWrap(false);
-    display.setCursor(0, 1);
-    display.print(F("CRANET"));
-    display.setCursor(91, 1);
-    if (page + 1 < 10) display.print('0');
-    display.print(page + 1);
-    display.print(F("/06"));
-    display.drawFastHLine(0, 11, 128, UI_WHITE);
-    display.setCursor(0, 17);
-    display.print(title);
-    display.drawFastHLine(0, 28, 128, UI_WHITE);
+    // Compact brand mark and page progress.
+    display.drawRoundRect(0, 0, 19, 11, 3, WHITE);
+    printAt(4, 2, "C6");
+    printAt(25, 2, "CRANET");
+    for (uint8_t i = 0; i < 6; ++i) {
+        display.fillRect(84 + i * 7, 4, 5, 3, i == page ? WHITE : 0);
+        if (i != page) display.drawRect(84 + i * 7, 4, 5, 3, WHITE);
+    }
+    display.drawFastHLine(0, 14, 128, WHITE);
+    printAt(0, 19, title);
+    display.drawFastHLine(0, 31, 128, WHITE);
 }
 
 void drawFooter() {
-    display.drawFastHLine(0, 116, 128, UI_WHITE);
-    display.setCursor(0, 119);
-    display.print(F("N/P MENU  W/B SCAN"));
+    display.drawFastHLine(0, 116, 128, WHITE);
+    printAt(0, 120, "N/P PAGINA");
+    printAt(78, 120, "W/B SCAN");
 }
 
-void drawRow(uint8_t y, const char* label, const String& value) {
-    display.setCursor(0, y);
-    display.print(label);
-    display.setCursor(50, y);
+void drawStatusPill(int16_t x, int16_t y, const char* text, bool active) {
+    const uint8_t width = static_cast<uint8_t>(strlen(text) * 6 + 10);
+    display.drawRoundRect(x, y, width, 13, 4, WHITE);
+    if (active) display.fillCircle(x + 5, y + 6, 2, WHITE);
+    else display.drawCircle(x + 5, y + 6, 2, WHITE);
+    printAt(x + 10, y + 3, text);
+}
+
+void drawMetricCard(uint8_t x, uint8_t y, uint8_t w, const char* label,
+                    const String& value, bool active) {
+    display.drawRoundRect(x, y, w, 29, 4, WHITE);
+    display.fillCircle(x + 7, y + 8, 2, active ? WHITE : 0);
+    if (!active) display.drawCircle(x + 7, y + 8, 2, WHITE);
+    printAt(x + 13, y + 4, label);
+    printAt(x + 5, y + 16, clipped(value, (w - 8) / 6));
+}
+
+void drawKeyValue(uint8_t y, const char* label, const String& value) {
+    printAt(2, y, label);
+    display.setCursor(49, y);
     display.print(clipped(value, 13));
+    display.drawFastHLine(0, y + 12, 128, WHITE);
 }
 
-void drawCard(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
-              const char* label, const String& value) {
-    display.drawRect(x, y, w, h, UI_WHITE);
-    display.setCursor(x + 4, y + 3);
-    display.print(label);
-    display.setCursor(x + 4, y + 16);
-    display.print(clipped(value, (w - 8) / 6));
+void drawSignalBars(uint8_t x, uint8_t y, int rssi) {
+    uint8_t bars = rssi > -50 ? 4 : rssi > -65 ? 3 : rssi > -78 ? 2 : 1;
+    for (uint8_t i = 0; i < 4; ++i) {
+        uint8_t h = 3 + i * 2;
+        if (i < bars) display.fillRect(x + i * 4, y + 8 - h, 2, h, WHITE);
+        else display.drawRect(x + i * 4, y + 8 - h, 2, h, WHITE);
+    }
 }
 
-void drawSignal(uint8_t y, const String& name, int rssi, bool secured) {
-    display.setCursor(0, y);
-    display.print(clipped(name, 14));
-    display.setCursor(90, y);
-    display.print(rssi);
-    display.setCursor(120, y);
-    display.print(secured ? '*' : 'o');
-}
-
-void drawDashboard(bool ethernetReady, bool ethernetLink,
-                   bool sdReady, int wifiCount, int bleCount,
-                   uint32_t uptimeSeconds, uint32_t freeHeap) {
+void drawDashboard(bool ethernetReady, bool ethernetLink, bool sdReady,
+                   int wifiCount, int bleCount, uint32_t uptimeSeconds,
+                   uint32_t freeHeap) {
     drawHeader("PAINEL GERAL", DASHBOARD);
-    drawCard(0, 35, 62, 31, "ETHERNET", ethernetReady ? "IP OK" : (ethernetLink ? "SEM IP" : "SEM LINK"));
-    drawCard(66, 35, 62, 31, "WI-FI", String(wifiCount) + " REDES");
-    drawCard(0, 71, 62, 31, "BLUETOOTH", String(bleCount) + " DISP.");
-    drawCard(66, 71, 62, 31, "MICROSD", sdReady ? "PRONTA" : "OFFLINE");
-    display.setCursor(0, 106);
-    display.print(F("TEMPO "));
+    display.drawRoundRect(0, 36, 128, 34, 5, WHITE);
+    printAt(7, 41, "ETHERNET");
+    drawStatusPill(78, 39, ethernetReady ? "ONLINE" : (ethernetLink ? "SEM IP" : "OFFLINE"), ethernetReady || ethernetLink);
+    printAt(7, 55, ethernetReady ? "REDE PRONTA" : (ethernetLink ? "A OBTER IP" : "CABO DESLIGADO"));
+    drawMetricCard(0, 76, 61, "WI-FI", String(wifiCount) + " redes", wifiCount > 0);
+    drawMetricCard(67, 76, 61, "BLUETOOTH", String(bleCount) + " disp.", bleCount > 0);
+    printAt(2, 108, sdReady ? "SD OK" : "SD OFF");
+    display.setCursor(48, 108);
     display.print(uptimeSeconds / 3600);
-    display.print(F("h "));
+    display.print('h');
     display.print((uptimeSeconds / 60) % 60);
-    display.print(F("m"));
-    display.setCursor(76, 106);
-    display.print(F("RAM "));
+    display.print('m');
+    display.setCursor(91, 108);
     display.print(freeHeap / 1024);
-    display.print(F(" KB"));
+    display.print(F("KB"));
 }
 
 void drawEthernet(bool ready, bool link, const String& ip,
-                  const String& gateway, const String& subnet,
-                  const String& dns) {
-    drawHeader("ETHERNET / W5500", ETHERNET);
-    drawRow(36, "LIGACAO", link ? "LIGADO" : "SEM LINK");
-    drawRow(50, "DHCP", ready ? "ATRIBUIDO" : "A AGUARDAR");
-    drawRow(64, "IP", ip);
-    drawRow(78, "GATEWAY", gateway);
-    drawRow(92, "MASCARA", subnet);
-    drawRow(106, "DNS", dns);
+                  const String& gateway, const String& subnet, const String& dns) {
+    drawHeader("ETHERNET", ETHERNET);
+    drawStatusPill(2, 36, ready ? "LIGADO" : (link ? "SEM IP" : "SEM LINK"), ready || link);
+    drawKeyValue(55, "ENDERECO IP", ip);
+    drawKeyValue(70, "GATEWAY", gateway);
+    drawKeyValue(85, "MASCARA", subnet);
+    drawKeyValue(100, "DNS", dns);
 }
 
 void drawWifi(int count) {
-    drawHeader("SCAN WI-FI", WIFI);
+    drawHeader("REDES WI-FI", WIFI);
     if (count == 0) {
-        display.setCursor(0, 43);
-        display.print(F("Sem resultados."));
-        display.setCursor(0, 60);
-        display.print(F("Prima W no Serial"));
-        display.setCursor(0, 73);
-        display.print(F("para pesquisar."));
-    } else {
-        for (int i = 0; i < count && i < 5; ++i) {
-            drawSignal(36 + i * 15, WifiManager::networkName(i),
-                       WifiManager::networkRssi(i), !WifiManager::networkIsOpen(i));
-        }
-        display.setCursor(0, 108);
-        display.print(count);
-        display.print(F(" redes (* protegida)"));
+        printAt(3, 48, "SEM RESULTADOS");
+        printAt(3, 65, "Prima W para");
+        printAt(3, 78, "iniciar pesquisa.");
+        return;
     }
+    for (int i = 0; i < count && i < 5; ++i) {
+        const uint8_t y = 37 + i * 15;
+        printAt(2, y, clipped(WifiManager::networkName(i), 14));
+        drawSignalBars(91, y, WifiManager::networkRssi(i));
+        printAt(112, y, WifiManager::networkIsOpen(i) ? "O" : "*");
+        display.drawFastHLine(0, y + 12, 128, WHITE);
+    }
+    printAt(2, 108, String(count) + " redes encontradas");
 }
 
 void drawBluetooth(int count) {
     drawHeader("BLUETOOTH LE", BLUETOOTH);
     if (count == 0) {
-        display.setCursor(0, 43);
-        display.print(F("Sem resultados."));
-        display.setCursor(0, 60);
-        display.print(F("Prima B no Serial"));
-        display.setCursor(0, 73);
-        display.print(F("para pesquisar."));
-    } else {
-        for (int i = 0; i < count && i < 5; ++i) {
-            display.setCursor(0, 36 + i * 15);
-            display.print(clipped(BleManager::deviceName(i), 15));
-            display.setCursor(96, 36 + i * 15);
-            display.print(BleManager::deviceRssi(i));
-        }
-        display.setCursor(0, 108);
-        display.print(count);
-        display.print(F(" dispositivos"));
+        printAt(3, 48, "SEM DISPOSITIVOS");
+        printAt(3, 65, "Prima B para");
+        printAt(3, 78, "iniciar pesquisa.");
+        return;
     }
+    for (int i = 0; i < count && i < 5; ++i) {
+        const uint8_t y = 37 + i * 15;
+        printAt(2, y, clipped(BleManager::deviceName(i), 15));
+        display.setCursor(92, y);
+        display.print(BleManager::deviceRssi(i));
+        printAt(116, y, "d");
+        display.drawFastHLine(0, y + 12, 128, WHITE);
+    }
+    printAt(2, 108, String(count) + " dispositivos");
 }
 
 void drawStorage(bool sdReady, uint32_t capacityMB) {
     drawHeader("ARMAZENAMENTO", STORAGE);
-    drawRow(38, "CARTAO", sdReady ? "MONTADO" : "NAO DETETADO");
-    drawRow(54, "CAPAC.", sdReady ? String(capacityMB) + " MB" : "--");
-    drawRow(70, "FORMATO", "FAT16 / FAT32");
-    drawRow(86, "REGISTO", "/cranet_log.txt");
-    drawRow(102, "REGISTOS", sdReady ? "ATIVOS" : "INATIVOS");
+    display.drawRoundRect(0, 36, 128, 28, 4, WHITE);
+    display.fillCircle(9, 50, 3, sdReady ? WHITE : 0);
+    if (!sdReady) display.drawCircle(9, 50, 3, WHITE);
+    printAt(18, 42, "MICROSD");
+    printAt(18, 53, sdReady ? "MONTADO" : "OFFLINE");
+    drawKeyValue(72, "CAPACIDADE", sdReady ? String(capacityMB) + " MB" : "--");
+    drawKeyValue(87, "FICHEIRO", "cranet_log.txt");
+    printAt(2, 104, sdReady ? "REGISTOS ATIVOS" : "SEM REGISTOS");
 }
 
 void drawSystem(uint32_t uptimeSeconds, uint32_t freeHeap) {
-    drawHeader("ESTADO DO SISTEMA", SYSTEM);
-    drawRow(38, "CHIP", "ESP32-C6");
-    drawRow(54, "TEMPO", String(uptimeSeconds) + " s");
-    drawRow(70, "RAM", String(freeHeap / 1024) + " KB");
-    drawRow(86, "BATERIA", "SEM SENSOR");
-    drawRow(102, "ENTRADA", "SERIAL / DEV");
+    drawHeader("SISTEMA", SYSTEM);
+    drawMetricCard(0, 37, 61, "PROCESSADOR", "ESP32-C6", true);
+    drawMetricCard(67, 37, 61, "MEMORIA LIVRE", String(freeHeap / 1024) + " KB", true);
+    drawKeyValue(78, "TEMPO ATIVO", String(uptimeSeconds) + " s");
+    drawKeyValue(94, "BATERIA", "SEM SENSOR");
 }
 }
 
@@ -175,7 +185,7 @@ bool begin() {
         return false;
     }
     display.clearDisplay();
-    display.setTextColor(UI_WHITE);
+    display.setTextColor(WHITE);
     display.display();
     Serial.printf("[OLED] SSD1327 pronto em 0x%02X.\n", detectedAddress);
     return true;
@@ -184,19 +194,17 @@ bool begin() {
 void showBootScreen(const char* status) {
     if (!displayReady) return;
     display.clearDisplay();
-    display.setTextColor(UI_WHITE);
+    display.setTextColor(WHITE);
     display.setTextWrap(false);
+    display.drawRoundRect(8, 18, 112, 28, 6, WHITE);
     display.setTextSize(2);
-    display.setCursor(8, 24);
+    display.setCursor(17, 24);
     display.print(F("CRANET"));
     display.setTextSize(1);
-    display.setCursor(8, 52);
-    display.print(F("NETWORK TOOL"));
-    display.drawFastHLine(8, 66, 112, UI_WHITE);
-    display.setCursor(8, 78);
-    display.print(status);
-    display.setCursor(8, 108);
-    display.print(F("ESP32-C6  /  PAP"));
+    printAt(19, 56, "NETWORK TOOL");
+    display.drawFastHLine(8, 72, 112, WHITE);
+    printAt(8, 83, status);
+    printAt(8, 109, "ESP32-C6  /  PAP");
     display.display();
 }
 
@@ -204,12 +212,11 @@ void showMessage(const char* title, const char* message) {
     if (!displayReady) return;
     display.clearDisplay();
     display.setTextSize(1);
-    display.setTextColor(UI_WHITE);
-    display.setCursor(0, 0);
-    display.print(title);
-    display.drawFastHLine(0, 12, 128, UI_WHITE);
-    display.setCursor(0, 24);
-    display.print(message);
+    display.setTextColor(WHITE);
+    display.setTextWrap(false);
+    printAt(0, 3, title);
+    display.drawFastHLine(0, 16, 128, WHITE);
+    printAt(0, 29, message);
     display.display();
 }
 
@@ -219,30 +226,17 @@ void render(Screen screen, bool ethernetReady, bool ethernetLink,
             int wifiCount, int bleCount, uint32_t uptimeSeconds,
             uint32_t freeHeap) {
     if (!displayReady) return;
-
     switch (screen) {
     case DASHBOARD:
         drawDashboard(ethernetReady, ethernetLink, sdReady, wifiCount,
                       bleCount, uptimeSeconds, freeHeap);
         break;
-    case ETHERNET:
-        drawEthernet(ethernetReady, ethernetLink, ip, gateway, subnet, dns);
-        break;
-    case WIFI:
-        drawWifi(wifiCount);
-        break;
-    case BLUETOOTH:
-        drawBluetooth(bleCount);
-        break;
-    case STORAGE:
-        drawStorage(sdReady, sdCapacityMB);
-        break;
-    case SYSTEM:
-        drawSystem(uptimeSeconds, freeHeap);
-        break;
-    default:
-        drawHeader("UNKNOWN", 0);
-        break;
+    case ETHERNET: drawEthernet(ethernetReady, ethernetLink, ip, gateway, subnet, dns); break;
+    case WIFI: drawWifi(wifiCount); break;
+    case BLUETOOTH: drawBluetooth(bleCount); break;
+    case STORAGE: drawStorage(sdReady, sdCapacityMB); break;
+    case SYSTEM: drawSystem(uptimeSeconds, freeHeap); break;
+    default: drawHeader("DESCONHECIDO", 0); break;
     }
     drawFooter();
     display.display();
