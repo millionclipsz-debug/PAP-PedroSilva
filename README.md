@@ -10,6 +10,12 @@ Firmware experimental de um toolkit de diagnóstico de rede baseado em ESP32-C6,
 - Módulo Ethernet W5500 (integração numa fase seguinte)
 - Botões/teclado físico (fase seguinte)
 
+## Alimentação e compatibilidade de hardware
+
+A configuração de bateria planeada é 2 × 18650 de 3200 mAh em paralelo (1S2P: 3,6–3,7 V nominal, 4,2 V máximo, 6400 mAh teóricos). O TP4056 USB-C com proteção é compatível em princípio com um pack 1S2P corretamente emparelhado; o módulo carrega até 1 A no total e não oferece power-path para alimentar o dispositivo durante a carga. O LM317 listado inicialmente não é adequado para gerar 3,3 V a partir deste pack: é um regulador linear e não tem margem de entrada suficiente ao longo da descarga. É necessário selecionar um buck-boost 3,3 V com corrente adequada antes de alimentar a placa.
+
+Ver [docs/HARDWARE_COMPATIBILITY.md](docs/HARDWARE_COMPATIBILITY.md) para condições, limitações, segurança e tarefas por validar.
+
 ## Estado atual — bring-up 0.2.0
 
 - Informação do chip e recursos por Serial
