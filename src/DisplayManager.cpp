@@ -44,7 +44,7 @@ void drawFooter() {
 void drawRow(uint8_t y, const char* label, const String& value) {
     display.setCursor(0, y);
     display.print(label);
-    display.setCursor(47, y);
+    display.setCursor(50, y);
     display.print(clipped(value, 13));
 }
 
@@ -143,7 +143,7 @@ void drawBluetooth(int count) {
 void drawStorage(bool sdReady, uint32_t capacityMB) {
     drawHeader("ARMAZENAMENTO", STORAGE);
     drawRow(38, "CARTAO", sdReady ? "MONTADO" : "NAO DETETADO");
-    drawRow(54, "CAPACIDADE", sdReady ? String(capacityMB) + " MB" : "--");
+    drawRow(54, "CAPAC.", sdReady ? String(capacityMB) + " MB" : "--");
     drawRow(70, "FORMATO", "FAT16 / FAT32");
     drawRow(86, "REGISTO", "/cranet_log.txt");
     drawRow(102, "REGISTOS", sdReady ? "ATIVOS" : "INATIVOS");
@@ -153,7 +153,7 @@ void drawSystem(uint32_t uptimeSeconds, uint32_t freeHeap) {
     drawHeader("ESTADO DO SISTEMA", SYSTEM);
     drawRow(38, "CHIP", "ESP32-C6");
     drawRow(54, "TEMPO", String(uptimeSeconds) + " s");
-    drawRow(70, "RAM LIVRE", String(freeHeap / 1024) + " KB");
+    drawRow(70, "RAM", String(freeHeap / 1024) + " KB");
     drawRow(86, "BATERIA", "SEM SENSOR");
     drawRow(102, "ENTRADA", "SERIAL / DEV");
 }
