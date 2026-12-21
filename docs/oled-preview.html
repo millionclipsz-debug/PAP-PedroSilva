@@ -1,80 +1,67 @@
 <!doctype html>
-<html lang="pt-PT">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CRANET-C6 — Preview OLED físico</title>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRANET-C6 — OLED Studio Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--line:#263746;--muted:#91a3b4;--text:#eaf2f8;--cyan:#83eaf3;--green:#a4f3c1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173342 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}
-main{max-width:980px;margin:auto;padding:28px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border:1px solid #34717c;border-radius:12px;background:#10252d;display:grid;place-items:center;color:var(--cyan);font-weight:800}.brand h1{font-size:18px;letter-spacing:.13em;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.tag{border:1px solid #315c51;border-radius:99px;padding:6px 10px;color:var(--green);font-size:11px}
-.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.panel{background:linear-gradient(180deg,#121c27,#0e151e);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 35px #0003}.eyebrow{margin:0 0 12px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.nav{display:grid;gap:7px}.nav button,.controls button{font:inherit;color:#c5d2dd;background:#101923;border:1px solid #2a3c4b;border-radius:9px;padding:9px 11px;text-align:left;cursor:pointer}.nav button.active,.nav button:hover,.controls button:hover{border-color:#4a9aa5;background:#132832;color:#efffff}.nav button span{display:inline-block;width:25px;color:var(--cyan);font:11px ui-monospace,monospace}.help{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0 0}
-.preview{display:grid;gap:14px}.screen-panel{text-align:center}.device{display:inline-block;background:linear-gradient(145deg,#29343d,#0c1116);padding:16px;border:1px solid #50616d;border-radius:25px;box-shadow:0 18px 45px #0009,inset 0 1px #ffffff20}.screen{display:block;width:min( min(100%,384px), 72vw);height:auto;aspect-ratio:1;background:#000;border:1px solid #34434b;image-rendering:pixelated;box-shadow:0 0 22px #9defff12}
-.screen-meta{margin-top:12px;color:var(--muted);font-size:12px}.screen-meta strong{color:var(--text)}.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.controls button{text-align:center;padding:8px 13px}.controls .primary{background:#15323a;border-color:#34717c;color:#c7faff}
-.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{background:#0b121a;border:1px solid var(--line);border-radius:11px;padding:11px}.detail small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.detail strong{display:block;margin-top:4px;font-size:13px}.note{color:var(--muted);font-size:11px;margin:0}.footer{margin-top:18px;color:var(--muted);font-size:11px}
-@media(max-width:680px){main{padding:18px 12px 32px}.layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{width:min(72vw,384px)}.tag{display:none}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#080c11;--panel:#111a24;--line:#293947;--muted:#91a2b2;--text:#edf5fa;--cyan:#8cecf4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#173a48 0,transparent 58%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+main{max-width:1020px;margin:auto;padding:30px 20px 46px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border:1px solid #477984;border-radius:13px;background:linear-gradient(145deg,#173a44,#0b171e);display:grid;place-items:center;color:var(--cyan);font-weight:850;letter-spacing:-.08em}.brand h1{font-size:18px;letter-spacing:.18em;margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.chip{border:1px solid #36515d;border-radius:99px;padding:7px 11px;color:#b9eaf0;font-size:11px;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}.panel{background:linear-gradient(155deg,#141f2a,#0d141c);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 18px 48px #0005}.eyebrow{font-size:10px;letter-spacing:.18em;color:var(--muted);margin:0 0 14px;text-transform:uppercase}.nav{display:grid;gap:7px}.nav button,.controls button{font:inherit;color:#c5d2dc;background:#0d151e;border:1px solid #293a48;border-radius:10px;padding:10px 11px;text-align:left;cursor:pointer;transition:.15s}.nav button:hover,.nav button.active{border-color:#5cabb5;background:#132a33;color:#efffff}.nav button span{display:inline-grid;place-items:center;width:25px;height:20px;margin-right:6px;border-radius:6px;background:#1a303a;color:var(--cyan);font:10px ui-monospace,monospace}.help{font-size:11px;color:var(--muted);line-height:1.65;margin:15px 0 0}
+.stage{display:grid;gap:14px}.screen-panel{text-align:center}.device{display:inline-block;padding:17px;border-radius:27px;background:linear-gradient(145deg,#36434c,#111820 60%,#26333b);border:1px solid #64747e;box-shadow:0 24px 60px #0009,inset 0 1px #ffffff38}.canvas{display:block;width:min( min(100%,448px), 74vw);height:auto;aspect-ratio:1;background:#000;border:1px solid #4d626a;image-rendering:pixelated;box-shadow:0 0 30px #8cecf414}.screen-label{margin:14px 0 0;color:var(--muted);font-size:12px}.screen-label strong{color:var(--text);font-size:14px}.controls{display:flex;justify-content:center;gap:8px;margin-top:14px}.controls button{padding:9px 15px;text-align:center}.controls .primary{background:#17343d;border-color:#477984;color:#d4fbff}.specs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.spec{border:1px solid var(--line);background:#0d151d;border-radius:11px;padding:11px}.spec small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}.spec strong{display:block;margin-top:5px;font-size:12px}.note,.footer{font-size:11px;color:var(--muted)}.note{margin:0}.footer{margin-top:20px}
+@media(max-width:700px){main{padding:18px 12px}.layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,1fr)}.canvas{width:min(78vw,448px)}.chip{display:none}.specs{grid-template-columns:repeat(2,1fr)}}
+</style></head>
 <body><main>
-<header class="top"><div class="brand"><div class="logo">C6</div><div><h1>CRANET-C6</h1><p>Simulador do ecrã OLED físico</p></div></div><div class="tag">SSD1327 · 128 × 128</div></header>
+<header class="top"><div class="brand"><div class="logo">C6</div><div><h1>CRANET-C6</h1><p>OLED interface · physical display preview</p></div></div><div class="chip">SSD1327 / 128 × 128</div></header>
 <div class="layout">
-<aside class="panel"><p class="eyebrow">Páginas do firmware</p><nav class="nav" id="nav">
-<button class="active" data-page="0"><span>01</span>Painel geral</button>
-<button data-page="1"><span>02</span>Ethernet / W5500</button>
-<button data-page="2"><span>03</span>Scan Wi-Fi</button>
-<button data-page="3"><span>04</span>Bluetooth LE</button>
-<button data-page="4"><span>05</span>Armazenamento</button>
-<button data-page="5"><span>06</span>Sistema</button>
-</nav><p class="help">Seleciona uma página ou usa ← e →. A navegação simula as seis páginas atualmente implementadas no DisplayManager.cpp.</p></aside>
-<section class="preview">
-<div class="panel screen-panel"><p class="eyebrow">Vista ampliada — proporção 1:1</p><div class="device"><canvas id="oled" class="screen" width="128" height="128" aria-label="Simulação do ecrã OLED de 128 por 128 píxeis"></canvas></div><div class="screen-meta"><strong id="pageName">Painel geral</strong> · OLED monocromático · 1,5 polegadas</div>
-<div class="controls"><button id="prev">← Anterior</button><button class="primary" id="next">Seguinte →</button></div></div>
-<div class="details"><div class="detail"><small>Controlador</small><strong>SSD1327</strong></div><div class="detail"><small>Resolução</small><strong>128 × 128 px</strong></div><div class="detail"><small>Interface</small><strong>I²C · endereço 0x3C/0x3D</strong></div><div class="detail"><small>Renderização</small><strong>Layout do firmware atual</strong></div></div>
-<p class="note">Os valores apresentados são dados de demonstração. O preview reproduz as posições, linhas, cartões e textos definidos no firmware; não representa leituras reais do ESP32-C6.</p>
-</section>
-</div>
-<p class="footer">PAP · CRANET-C6 · Pré-visualização do painel físico — não é um dashboard web do dispositivo.</p>
+<aside class="panel"><p class="eyebrow">Interface</p><nav class="nav" id="nav">
+<button class="active" data-page="0"><span>01</span>Overview</button><button data-page="1"><span>02</span>Ethernet</button><button data-page="2"><span>03</span>Wi-Fi scan</button><button data-page="3"><span>04</span>Bluetooth LE</button><button data-page="4"><span>05</span>Storage</button><button data-page="5"><span>06</span>System</button>
+</nav><p class="help">Navega pelas páginas para veres exatamente a composição prevista para o pequeno ecrã. O desenho foi pensado para continuar legível na resolução real de 128 × 128 píxeis.</p></aside>
+<section class="stage">
+<div class="panel screen-panel"><p class="eyebrow">Live pixel preview · escala ampliada</p><div class="device"><canvas id="oled" class="canvas" width="128" height="128"></canvas></div><p class="screen-label"><strong id="pageName">Painel geral</strong> · monocromático · 1,5"</p><div class="controls"><button id="prev">← Anterior</button><button class="primary" id="next">Seguinte →</button></div></div>
+<div class="specs"><div class="spec"><small>Display</small><strong>SSD1327 OLED</strong></div><div class="spec"><small>Resolução</small><strong>128 × 128 px</strong></div><div class="spec"><small>Ligação</small><strong>I²C · 3,3 V</strong></div><div class="spec"><small>Estilo</small><strong>Monocromático</strong></div></div>
+<p class="note">Os dados são ilustrativos. A pré-visualização acompanha o layout do firmware, mas não substitui o teste no módulo físico.</p>
+</section></div>
+<p class="footer">PAP / CRANET-C6 · interface do OLED físico — preview conceptual.</p>
 </main>
 <script>
 const pages=[
-{name:"Painel geral",title:"PAINEL GERAL",rows:[]},
-{name:"Ethernet / W5500",title:"ETHERNET / W5500",rows:[["LIGACAO","LIGADO"],["DHCP","ATRIBUIDO"],["IP","192.168.1.120"],["GATEWAY","192.168.1.1"],["MASCARA","255.255.255.0"],["DNS","1.1.1.1"]]},
-{name:"Scan Wi-Fi",title:"SCAN WI-FI",rows:[["Casa_5G","-42 *"],["TP-Link","-61 *"],["Guest_WiFi","-73 o"],["Rede_AP","-81 *"],["IoT_Net","-87 *"]]},
-{name:"Bluetooth LE",title:"BLUETOOTH LE",rows:[["Sensor BLE","-48"],["Headphones","-63"],["Device_03","-79"]]},
-{name:"Armazenamento",title:"ARMAZENAMENTO",rows:[["CARTAO","MONTADO"],["CAPAC.","14800 MB"],["FORMATO","FAT16 / FAT32"],["REGISTO","/cranet_log.txt"],["REGISTOS","ATIVOS"]]},
-{name:"Sistema",title:"ESTADO DO SISTEMA",rows:[["CHIP","ESP32-C6"],["TEMPO","872 s"],["RAM","218 KB"],["BATERIA","SEM SENSOR"],["ENTRADA","SERIAL / DEV"]]}
+{name:"Painel geral",title:"PAINEL GERAL"},
+{name:"Ethernet / W5500",title:"ETHERNET"},
+{name:"Scan Wi-Fi",title:"REDES WI-FI"},
+{name:"Bluetooth LE",title:"BLUETOOTH LE"},
+{name:"Armazenamento",title:"ARMAZENAMENTO"},
+{name:"Sistema",title:"SISTEMA"}
 ];
-let page=0;
-const canvas=document.getElementById("oled"),ctx=canvas.getContext("2d");
-ctx.imageSmoothingEnabled=false;
-function text(s,x,y){ctx.fillStyle="#fff";ctx.font="8px monospace";ctx.textBaseline="top";ctx.fillText(String(s),x,y);}
-function line(y){ctx.fillStyle="#fff";ctx.fillRect(0,y,128,1);}
-function clipped(s,n){s=String(s);return s.length<=n?s:s.slice(0,Math.max(0,n-1))+"~";}
-function header(title,index){ctx.fillStyle="#000";ctx.fillRect(0,0,128,128);text("CRANET",0,1);text(String(index+1).padStart(2,"0")+"/06",91,1);line(11);text(title,0,17);line(28);}
-function footer(){line(116);text("N/P MENU  W/B SCAN",0,119);}
-function row(y,label,value){text(label,0,y);text(clipped(value,13),50,y);}
-function card(x,y,w,h,label,value){ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);text(label,x+4,y+3);text(clipped(value,Math.floor((w-8)/6)),x+4,y+16);}
+let page=0;const c=document.getElementById("oled"),g=c.getContext("2d");g.imageSmoothingEnabled=false;
+function t(s,x,y,size=8){g.fillStyle="#fff";g.font=size+"px monospace";g.textBaseline="top";g.fillText(String(s),x,y);}
+function hline(y){g.fillStyle="#fff";g.fillRect(0,y,128,1);}
+function rect(x,y,w,h,r=4){g.strokeStyle="#fff";g.lineWidth=1;g.beginPath();g.roundRect(x+.5,y+.5,w-1,h-1,r);g.stroke();}
+function pill(x,y,s,on=true){let w=s.length*6+10;rect(x,y,w,13,4);g.beginPath();g.arc(x+5,y+6,2,0,Math.PI*2);on?g.fill():g.stroke();t(s,x+10,y+3);}
+function head(title){g.fillStyle="#000";g.fillRect(0,0,128,128);rect(0,0,19,11,3);t("C6",4,2);t("CRANET",25,2);for(let i=0;i<6;i++){if(i===page){g.fillStyle="#fff";g.fillRect(84+i*7,4,5,3)}else rect(84+i*7,4,5,3,0)}hline(14);t(title,0,19);hline(31);}
+function foot(){hline(116);t("N/P PAGINA",0,120);t("W/B SCAN",78,120);}
+function kv(y,l,v){t(l,2,y);t(v.length>13?v.slice(0,12)+"~":v,49,y);hline(y+12);}
+function metric(x,y,w,l,v,on){rect(x,y,w,29,4);g.beginPath();g.arc(x+7,y+8,2,0,Math.PI*2);on?g.fill():g.stroke();t(l,x+13,y+4);t(v.length>Math.floor((w-8)/6)?v.slice(0,Math.floor((w-8)/6)-1)+"~":v,x+5,y+16);}
+function signal(x,y,rssi){let n=rssi>-50?4:rssi>-65?3:rssi>-78?2:1;for(let i=0;i<4;i++){let hh=3+i*2;g.strokeStyle="#fff";if(i<n)g.fillRect(x+i*4,y+8-hh,2,hh);else g.strokeRect(x+i*4+.5,y+8-hh+.5,1,hh-1)}}
 function render(){
- const p=pages[page];header(p.title,page);
+ head(pages[page].title);
  if(page===0){
-  card(0,35,62,31,"ETHERNET","IP OK");card(66,35,62,31,"WI-FI","8 REDES");
-  card(0,71,62,31,"BLUETOOTH","3 DISP.");card(66,71,62,31,"MICROSD","PRONTA");
-  text("TEMPO 0h 14m",0,106);text("RAM 218 KB",76,106);
- }else if(page===1){p.rows.forEach((r,i)=>row(36+i*14,r[0],r[1]));}
- else if(page===2){
-  p.rows.forEach((r,i)=>{text(clipped(r[0],14),0,36+i*15);text(r[1].split(" ")[0],90,36+i*15);text(r[1].includes("*")?"*":"o",120,36+i*15);});
-  text("8 redes (* protegida)",0,108);
+  rect(0,36,128,34,5);t("ETHERNET",7,41);pill(72,39,"ONLINE");t("REDE PRONTA",7,55);
+  metric(0,76,61,"WI-FI","8 redes",true);metric(67,76,61,"BLUETOOTH","3 disp.",true);
+  t("SD OK",2,108);t("0h14m",48,108);t("218KB",91,108);
+ }else if(page===1){
+  pill(2,36,"LIGADO");kv(55,"IP","192.168.1.120");kv(70,"GATEWAY","192.168.1.1");kv(85,"MASCARA","255.255.255.0");kv(100,"DNS","1.1.1.1");
+ }else if(page===2){
+  [["Casa_5G",-42,false],["TP-Link",-61,false],["Guest_WiFi",-73,true],["Rede_AP",-81,false],["IoT_Net",-87,false]].forEach((a,i)=>{let y=37+i*15;t(a[0].slice(0,14),2,y);signal(91,y,a[1]);t(a[2]?"O":"*",112,y);hline(y+12)});t("8 redes encontradas",2,108);
  }else if(page===3){
-  p.rows.forEach((r,i)=>{text(clipped(r[0],15),0,36+i*15);text(r[1],96,36+i*15);});
-  text("3 dispositivos",0,108);
- }else{p.rows.forEach((r,i)=>row(38+i*16,r[0],r[1]));}
- footer();
- document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===page));
- document.getElementById("pageName").textContent=p.name;
+  [["Sensor BLE",-48],["Headphones",-63],["Device_03",-79]].forEach((a,i)=>{let y=37+i*15;t(a[0],2,y);t(a[1],92,y);t("d",116,y);hline(y+12)});t("3 dispositivos",2,108);
+ }else if(page===4){
+  rect(0,36,128,28,4);g.fillStyle="#fff";g.beginPath();g.arc(9,50,3,0,Math.PI*2);g.fill();t("MICROSD",18,42);t("MONTADO",18,53);kv(72,"CAPACIDADE","14800 MB");kv(87,"FICHEIRO","cranet_log.txt");t("REGISTOS ATIVOS",2,104);
+ }else{
+  metric(0,37,61,"PROCESSADOR","ESP32-C6",true);metric(67,37,61,"MEMORIA LIVRE","218 KB",true);kv(78,"TEMPO ATIVO","872 s");kv(94,"BATERIA","SEM SENSOR");
+ }
+ foot();document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===page));document.getElementById("pageName").textContent=pages[page].name;
 }
-function go(n){page=(n+pages.length)%pages.length;render()}
-document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)go(Number(b.dataset.page))});
+function go(n){page=(n+6)%6;render()}
+document.getElementById("nav").addEventListener("click",e=>{let b=e.target.closest("[data-page]");if(b)go(+b.dataset.page)});
 document.getElementById("prev").onclick=()=>go(page-1);document.getElementById("next").onclick=()=>go(page+1);
-document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(page-1);if(e.key==="ArrowRight")go(page+1)});
-render();
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(page-1);if(e.key==="ArrowRight")go(page+1)});render();
 </script></body></html>
