@@ -8,6 +8,7 @@
 #include "BleManager.h"
 #include "InputManager.h"
 
+namespace {
 DisplayManager::Screen currentScreen = DisplayManager::DASHBOARD;
 bool oledOk = false;
 bool sdOk = false;
@@ -16,11 +17,21 @@ uint32_t lastRefresh = 0;
 uint32_t lastHeartbeat = 0;
 
 void renderCurrentScreen() {
-    const String status = EthernetManager::statusText();
-    const String ip = (ethOk && status.length() > 4) ? status.substring(4) : String("--");
-    DisplayManager::render(currentScreen, ethOk, EthernetManager::hasLink(),
-        ip, sdOk, WifiManager::networkCount(), BleManager::deviceCount(),
-        millis() / 1000, ESP.getFreeHeap());
+    DisplayManager::render(
+        currentScreen,
+        ethOk,
+        EthernetManager::hasLink(),
+        EthernetManager::ipText(),
+        EthernetManager::gatewayText(),
+        EthernetManager::subnetText(),
+        EthernetManager::dnsText(),
+        sdOk,
+        StorageManager::cardSizeMB(),
+        WifiManager::networkCount(),
+        BleManager::deviceCount(),
+        millis() / 1000,
+        ESP.getFreeHeap()
+    );
 }
 
 void handleInput(char key) {
@@ -34,13 +45,27 @@ void handleInput(char key) {
             (currentScreen + DisplayManager::SCREEN_COUNT - 1) %
             DisplayManager::SCREEN_COUNT);
     } else if (key == 'w' || key == 'W') {
-        WifiManager::scan();
         currentScreen = DisplayManager::WIFI;
+        renderCurrentScreen();
+        WifiManager::scan();
     } else if (key == 'b' || key == 'B') {
-        BleManager::scan();
         currentScreen = DisplayManager::BLUETOOTH;
+        renderCurrentScreen();
+        BleManager::scan();
+    } else if (key == 'r' || key == 'R') {
+        // Force redraw without changing the selected page.
+    } else {
+        return;
     }
     renderCurrentScreen();
+}
+
+void logBootState() {
+    const String message = String("BOOT,OLED=") + (oledOk ? "OK" : "FAIL") +
+        ",SD=" + (sdOk ? "OK" : "FAIL") +
+        ",ETH=" + (ethOk ? "READY" : "WAIT");
+    StorageManager::appendLog(message);
+}
 }
 
 void setup() {
@@ -49,43 +74,52 @@ void setup() {
     BoardDiagnostics::printBootInfo();
 
     oledOk = DisplayManager::begin();
-    if (oledOk) DisplayManager::showBootScreen("A iniciar modulos...");
+    if (oledOk) DisplayManager::showBootScreen("Starting modules");
     BoardDiagnostics::scanI2C();
 
-    // Todos os modulos ficam ligados: OLED em I2C; SD e W5500 no mesmo SPI.
+    // I2C OLED; microSD + W5500 share one SPI bus with independent CS pins.
     sdOk = StorageManager::begin();
     ethOk = EthernetManager::begin();
     WifiManager::begin();
     BleManager::begin();
     InputManager::begin();
 
-    Serial.println(F("------------------------------------"));
-    Serial.printf("[BOOT] OLED:%s SD:%s W5500:%s\n",
-        oledOk ? "OK" : "FALHA", sdOk ? "OK" : "FALHA",
-        ethOk ? "OK" : "SEM LINK/IP");
-    Serial.println(F("[INPUT] 1-6 menus | n/p navegar | w Wi-Fi scan | b BLE scan"));
-    StorageManager::appendLog(String("BOOT,OLED=") + oledOk +
-        ",SD=" + sdOk + ",ETH=" + ethOk);
+    Serial.println();
+    Serial.println(F("========== CRANET-C6 READY =========="));
+    Serial.printf("[BOOT] OLED:%s | SD:%s | W5500:%s\n",
+        oledOk ? "OK" : "FAIL",
+        sdOk ? "OK" : "FAIL",
+        ethOk ? "READY" : "WAITING");
+    Serial.println(F("[MENU] 1-6 select | n/p navigate | w Wi-Fi scan | b BLE scan | r refresh"));
+    Serial.println(F("====================================="));
+
+    logBootState();
     renderCurrentScreen();
 }
 
 void loop() {
     EthernetManager::update();
     ethOk = EthernetManager::isReady();
-    const char key = InputManager::poll();
-    if (key) handleInput(key);
+
+    while (Serial.available() > 0) {
+        const char key = static_cast<char>(Serial.read());
+        if (key != '\r' && key != '\n') handleInput(key);
+    }
 
     const uint32_t now = millis();
     if (now - lastRefresh >= 1000) {
         lastRefresh = now;
         renderCurrentScreen();
     }
+
     if (now - lastHeartbeat >= 60000) {
         lastHeartbeat = now;
-        StorageManager::appendLog(String("HEARTBEAT,heap=") + ESP.getFreeHeap() +
-                                  ",eth=" + EthernetManager::statusText());
-        Serial.printf("[SYSTEM] uptime=%lu s | heap=%u bytes\n",
-            static_cast<unsigned long>(now / 1000), ESP.getFreeHeap());
+        StorageManager::appendLog(
+            String("HEARTBEAT,HEAP=") + ESP.getFreeHeap() +
+            ",ETH=" + EthernetManager::statusText());
+        Serial.printf("[SYSTEM] uptime=%lu s | free heap=%u bytes\n",
+            static_cast<unsigned long>(now / 1000),
+            static_cast<unsigned int>(ESP.getFreeHeap()));
     }
     delay(10);
 }
