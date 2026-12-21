@@ -24,7 +24,7 @@ void setup() {
     Serial.printf("[RESULTADO] microSD: %s\n", sdOk ? "OK" : "FALHA");
     Serial.println(F("[W5500] Integracao prevista para a proxima fase."));
     Serial.println(F("[SISTEMA] Bring-up concluido."));
-    Serial.println(F("Confirma os GPIO antes de ligar perifericos."));
+    Serial.println(F("Pinout Waveshare N8-M revisto; confirmar ligacoes fisicas."));
 
     if (oledOk) {
         DisplayManager::showMessage(
