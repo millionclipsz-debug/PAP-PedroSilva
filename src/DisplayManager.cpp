@@ -90,7 +90,7 @@ void drawDashboard(bool ethernetReady, bool ethernetLink, bool sdReady,
     drawStatusPill(72, 39, ethernetReady ? "ONLINE" : (ethernetLink ? "SEM IP" : "OFFLINE"), ethernetReady || ethernetLink);
     printAt(7, 55, ethernetReady ? "REDE PRONTA" : (ethernetLink ? "A OBTER IP" : "CABO DESLIGADO"));
     drawMetricCard(0, 76, 61, "WI-FI", String(wifiCount) + " redes", wifiCount > 0);
-    drawMetricCard(67, 76, 61, "BLUETOOTH", String(bleCount) + " disp.", bleCount > 0);
+    drawMetricCard(67, 76, 61, "BT LE", String(bleCount) + " disp.", bleCount > 0);
     printAt(2, 108, sdReady ? "SD OK" : "SD OFF");
     display.setCursor(48, 108);
     display.print(uptimeSeconds / 3600);
@@ -156,16 +156,16 @@ void drawStorage(bool sdReady, uint32_t capacityMB) {
     if (!sdReady) display.drawCircle(9, 50, 3, WHITE);
     printAt(18, 42, "MICROSD");
     printAt(18, 53, sdReady ? "MONTADO" : "OFFLINE");
-    drawKeyValue(72, "CAPACIDADE", sdReady ? String(capacityMB) + " MB" : "--");
-    drawKeyValue(87, "FICHEIRO", "cranet_log.txt");
+    drawKeyValue(72, "CAPAC.", sdReady ? String(capacityMB) + " MB" : "--");
+    drawKeyValue(87, "LOG", "cranet_log.txt");
     printAt(2, 104, sdReady ? "REGISTOS ATIVOS" : "SEM REGISTOS");
 }
 
 void drawSystem(uint32_t uptimeSeconds, uint32_t freeHeap) {
     drawHeader("SISTEMA", SYSTEM);
-    drawMetricCard(0, 37, 61, "PROCESSADOR", "ESP32-C6", true);
-    drawMetricCard(67, 37, 61, "MEMORIA LIVRE", String(freeHeap / 1024) + " KB", true);
-    drawKeyValue(78, "TEMPO ATIVO", String(uptimeSeconds) + " s");
+    drawMetricCard(0, 37, 61, "CPU", "ESP32-C6", true);
+    drawMetricCard(67, 37, 61, "RAM LIVRE", String(freeHeap / 1024) + " KB", true);
+    drawKeyValue(78, "UPTIME", String(uptimeSeconds) + " s");
     drawKeyValue(94, "BATERIA", "SEM SENSOR");
 }
 }
