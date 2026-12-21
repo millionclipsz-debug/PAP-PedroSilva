@@ -35,7 +35,7 @@ bool scan() {
     foundNetworks = count < MAX_NETWORKS ? count : MAX_NETWORKS;
     for (int i = 0; i < foundNetworks; ++i) {
         networkNames[i] = WiFi.SSID(i);
-        if (networkNames[i].isEmpty()) networkNames[i] = "(hidden)";
+        if (networkNames[i].length() == 0) networkNames[i] = "(hidden)";
         networkSignals[i] = WiFi.RSSI(i);
         networkOpen[i] = WiFi.encryptionType(i) == WIFI_AUTH_OPEN;
         Serial.printf("[WIFI] %2d | %-22s | %4d dBm | %s\n",
