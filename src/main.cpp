@@ -34,6 +34,30 @@ void renderCurrentScreen() {
     );
 }
 
+String csvSafe(String value) {
+    value.replace(",", "_");
+    value.replace("\r", " ");
+    value.replace("\n", " ");
+    return value;
+}
+
+void logWifiResults() {
+    for (int i = 0; i < WifiManager::networkCount(); ++i) {
+        StorageManager::appendLog(String("WIFI,") +
+            csvSafe(WifiManager::networkName(i)) + "," +
+            WifiManager::networkRssi(i) + "," +
+            (WifiManager::networkIsOpen(i) ? "OPEN" : "SECURE"));
+    }
+}
+
+void logBleResults() {
+    for (int i = 0; i < BleManager::deviceCount(); ++i) {
+        StorageManager::appendLog(String("BLE,") +
+            csvSafe(BleManager::deviceName(i)) + "," +
+            BleManager::deviceRssi(i));
+    }
+}
+
 void handleInput(char key) {
     if (key >= '1' && key <= '6') {
         currentScreen = static_cast<DisplayManager::Screen>(key - '1');
@@ -47,11 +71,11 @@ void handleInput(char key) {
     } else if (key == 'w' || key == 'W') {
         currentScreen = DisplayManager::WIFI;
         renderCurrentScreen();
-        WifiManager::scan();
+        if (WifiManager::scan()) logWifiResults();
     } else if (key == 'b' || key == 'B') {
         currentScreen = DisplayManager::BLUETOOTH;
         renderCurrentScreen();
-        BleManager::scan();
+        if (BleManager::scan()) logBleResults();
     } else if (key == 'r' || key == 'R') {
         // Force redraw without changing the selected page.
     } else {
