@@ -30,6 +30,7 @@ void runDnsTest() {
 }
 
 bool acquireNetwork() {
+    lastRetry = millis();
     Serial.println(F("[ETH] DHCP: a solicitar endereco..."));
     if (Ethernet.begin(deviceMac, 15000, 4000) == 0) {
         ethernetReady = false;
