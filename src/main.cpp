@@ -102,7 +102,7 @@ void loop() {
     ethOk = EthernetManager::isReady();
 
     while (Serial.available() > 0) {
-        const char key = static_cast<char>(Serial.read());
+        const char key = InputManager::poll();
         if (key != '\r' && key != '\n') handleInput(key);
     }
 
