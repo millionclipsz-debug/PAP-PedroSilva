@@ -14,44 +14,31 @@ bool runReadWriteTest() {
     char readBack[sizeof(testData)] = {};
 
     File writeFile = SD.open(testPath, FILE_WRITE);
-    if (!writeFile) {
-        Serial.println(F("[SD][TESTE] Nao foi possivel criar ficheiro."));
-        return false;
-    }
-
+    if (!writeFile) return false;
     const size_t written = writeFile.write(
-        reinterpret_cast<const uint8_t*>(testData), sizeof(testData) - 1
-    );
+        reinterpret_cast<const uint8_t*>(testData), sizeof(testData) - 1);
     writeFile.flush();
     writeFile.close();
 
     File readFile = SD.open(testPath, FILE_READ);
     if (!readFile) {
-        Serial.println(F("[SD][TESTE] Nao foi possivel reabrir ficheiro."));
         SD.remove(testPath);
         return false;
     }
-
     const size_t bytesRead = readFile.readBytes(readBack, sizeof(testData) - 1);
     readFile.close();
 
-    const bool passed =
-        written == sizeof(testData) - 1 &&
+    const bool passed = written == sizeof(testData) - 1 &&
         bytesRead == sizeof(testData) - 1 &&
         memcmp(readBack, testData, sizeof(testData) - 1) == 0;
-
     SD.remove(testPath);
-    Serial.printf("[SD][TESTE] escrita=%u bytes | leitura=%u bytes | %s\n",
-                  static_cast<unsigned>(written),
-                  static_cast<unsigned>(bytesRead),
-                  passed ? "PASSOU" : "FALHOU");
+    Serial.printf("[SD] Teste escrita/leitura: %s\n", passed ? "OK" : "FALHOU");
     return passed;
 }
 }
 
 namespace StorageManager {
 bool begin() {
-    // Ambos os periféricos ficam deselecionados durante o arranque do SPI.
     pinMode(CranetConfig::PIN_W5500_CS, OUTPUT);
     digitalWrite(CranetConfig::PIN_W5500_CS, HIGH);
     pinMode(CranetConfig::PIN_SD_CS, OUTPUT);
@@ -64,22 +51,30 @@ bool begin() {
     sdReady = SD.begin(CranetConfig::PIN_SD_CS, SPI,
                        CranetConfig::SD_FREQUENCY_HZ);
     if (!sdReady) {
-        Serial.println(F("[SD] Falha de inicializacao. Verificar alimentacao, fios, CS e FAT32."));
+        Serial.println(F("[SD] Falha de inicializacao. Verificar fios/CS/FAT32."));
         return false;
     }
 
-    Serial.printf("[SD] Cartao detetado. Capacidade: %llu MB\n",
+    Serial.printf("[SD] Capacidade: %llu MB\n",
                   SD.cardSize() / (1024ULL * 1024ULL));
-
     if (!runReadWriteTest()) {
-        Serial.println(F("[SD] Cartao montado, mas o teste de escrita/leitura falhou."));
+        Serial.println(F("[SD] Teste de escrita/leitura falhou."));
         sdReady = false;
         return false;
     }
-
-    Serial.println(F("[SD] Inicializacao e teste de leitura/escrita OK."));
+    Serial.println(F("[SD] Pronta."));
     return true;
 }
 
 bool isAvailable() { return sdReady; }
-} // namespace StorageManager
+
+bool appendLog(const String& message) {
+    if (!sdReady) return false;
+    File file = SD.open("/cranet_log.txt", FILE_APPEND);
+    if (!file) return false;
+    file.printf("%lu,%s\n", static_cast<unsigned long>(millis()), message.c_str());
+    file.flush();
+    file.close();
+    return true;
+}
+}
