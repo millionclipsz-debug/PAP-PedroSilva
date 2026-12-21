@@ -60,10 +60,9 @@ void drawCard(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
 void drawSignal(uint8_t y, const String& name, int rssi, bool secured) {
     display.setCursor(0, y);
     display.print(clipped(name, 14));
-    display.setCursor(88, y);
+    display.setCursor(96, y);
     display.print(rssi);
-    display.print(F("dB"));
-    display.setCursor(116, y);
+    display.setCursor(120, y);
     display.print(secured ? '*' : 'o');
 }
 
