@@ -4,6 +4,6 @@
 namespace InputManager {
     void begin();
     // Serial fallback while the exact membrane keypad model/pinout is pending.
-    // Keys: 1-5 select screens, n/p move, w scans Wi-Fi, r redraws.
+    // Keys: 1-6 select screens, n/p move, w scans Wi-Fi, b scans BLE, r redraws.
     char poll();
 }
