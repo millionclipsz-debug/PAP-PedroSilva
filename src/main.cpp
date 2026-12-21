@@ -5,6 +5,7 @@
 #include "StorageManager.h"
 #include "EthernetManager.h"
 #include "WifiManager.h"
+#include "BleManager.h"
 #include "InputManager.h"
 
 DisplayManager::Screen currentScreen = DisplayManager::DASHBOARD;
@@ -15,13 +16,15 @@ uint32_t lastRefresh = 0;
 uint32_t lastHeartbeat = 0;
 
 void renderCurrentScreen() {
+    const String status = EthernetManager::statusText();
+    const String ip = (ethOk && status.length() > 4) ? status.substring(4) : String("--");
     DisplayManager::render(currentScreen, ethOk, EthernetManager::hasLink(),
-        ethOk ? EthernetManager::statusText().substring(4) : String("--"),
-        sdOk, WifiManager::networkCount(), millis() / 1000, ESP.getFreeHeap());
+        ip, sdOk, WifiManager::networkCount(), BleManager::deviceCount(),
+        millis() / 1000, ESP.getFreeHeap());
 }
 
 void handleInput(char key) {
-    if (key >= '1' && key <= '5') {
+    if (key >= '1' && key <= '6') {
         currentScreen = static_cast<DisplayManager::Screen>(key - '1');
     } else if (key == 'n' || key == 'N') {
         currentScreen = static_cast<DisplayManager::Screen>(
@@ -33,8 +36,9 @@ void handleInput(char key) {
     } else if (key == 'w' || key == 'W') {
         WifiManager::scan();
         currentScreen = DisplayManager::WIFI;
-    } else if (key == 'r' || key == 'R') {
-        renderCurrentScreen();
+    } else if (key == 'b' || key == 'B') {
+        BleManager::scan();
+        currentScreen = DisplayManager::BLUETOOTH;
     }
     renderCurrentScreen();
 }
@@ -46,23 +50,22 @@ void setup() {
 
     oledOk = DisplayManager::begin();
     if (oledOk) DisplayManager::showBootScreen("A iniciar modulos...");
-
     BoardDiagnostics::scanI2C();
 
-    // SPI bus is initialized once by SD; W5500 uses its own CS on same bus.
+    // Todos os modulos ficam ligados: OLED em I2C; SD e W5500 no mesmo SPI.
     sdOk = StorageManager::begin();
     ethOk = EthernetManager::begin();
     WifiManager::begin();
+    BleManager::begin();
     InputManager::begin();
 
     Serial.println(F("------------------------------------"));
-    Serial.printf("[BOOT] OLED: %s | SD: %s | W5500: %s\n",
+    Serial.printf("[BOOT] OLED:%s SD:%s W5500:%s\n",
         oledOk ? "OK" : "FALHA", sdOk ? "OK" : "FALHA",
         ethOk ? "OK" : "SEM LINK/IP");
-    Serial.println(F("[INPUT] Serial fallback ativo ate confirmar o teclado fisico."));
+    Serial.println(F("[INPUT] 1-6 menus | n/p navegar | w Wi-Fi scan | b BLE scan"));
     StorageManager::appendLog(String("BOOT,OLED=") + oledOk +
         ",SD=" + sdOk + ",ETH=" + ethOk);
-
     renderCurrentScreen();
 }
 
@@ -76,7 +79,6 @@ void loop() {
         lastRefresh = now;
         renderCurrentScreen();
     }
-
     if (now - lastHeartbeat >= 60000) {
         lastHeartbeat = now;
         StorageManager::appendLog(String("HEARTBEAT,heap=") + ESP.getFreeHeap() +
