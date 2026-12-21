@@ -7,12 +7,14 @@
 
 namespace {
 bool sdReady = false;
+uint32_t sdCapacityMB = 0;
 
 bool runReadWriteTest() {
     constexpr char testPath[] = "/cranet_sd_test.txt";
     constexpr char testData[] = "CRANET-C6-SD-OK";
     char readBack[sizeof(testData)] = {};
 
+    SD.remove(testPath);
     File writeFile = SD.open(testPath, FILE_WRITE);
     if (!writeFile) return false;
     const size_t written = writeFile.write(
@@ -32,7 +34,7 @@ bool runReadWriteTest() {
         bytesRead == sizeof(testData) - 1 &&
         memcmp(readBack, testData, sizeof(testData) - 1) == 0;
     SD.remove(testPath);
-    Serial.printf("[SD] Teste escrita/leitura: %s\n", passed ? "OK" : "FALHOU");
+    Serial.printf("[SD] Teste de leitura/escrita: %s\n", passed ? "OK" : "FALHOU");
     return passed;
 }
 }
@@ -51,14 +53,16 @@ bool begin() {
     sdReady = SD.begin(CranetConfig::PIN_SD_CS, SPI,
                        CranetConfig::SD_FREQUENCY_HZ);
     if (!sdReady) {
-        Serial.println(F("[SD] Falha de inicializacao. Verificar fios/CS/FAT32."));
+        sdCapacityMB = 0;
+        Serial.println(F("[SD] Falha ao montar cartao. Verificar CS, fios e FAT16/FAT32."));
         return false;
     }
 
-    Serial.printf("[SD] Capacidade: %llu MB\n",
-                  SD.cardSize() / (1024ULL * 1024ULL));
+    sdCapacityMB = static_cast<uint32_t>(SD.cardSize() / (1024ULL * 1024ULL));
+    Serial.printf("[SD] Capacidade: %lu MB\n", static_cast<unsigned long>(sdCapacityMB));
+
     if (!runReadWriteTest()) {
-        Serial.println(F("[SD] Teste de escrita/leitura falhou."));
+        Serial.println(F("[SD] Cartao montado, mas o teste de escrita/leitura falhou."));
         sdReady = false;
         return false;
     }
@@ -67,6 +71,7 @@ bool begin() {
 }
 
 bool isAvailable() { return sdReady; }
+uint32_t cardSizeMB() { return sdCapacityMB; }
 
 bool appendLog(const String& message) {
     if (!sdReady) return false;
