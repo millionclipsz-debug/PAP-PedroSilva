@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRANET-C6 | Preview</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--muted:#8193a5;--text:#e8f0f7;--cyan:#5ed8e8;--green:#68dfa1;--amber:#f2c46d;--line:#243241}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0%,#142737 0,transparent 36%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+.shell{max-width:1180px;margin:auto;padding:28px 22px 48px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #34717c;background:#10252d;border-radius:12px;display:grid;place-items:center;color:var(--cyan);font-weight:800}.brand h1{font-size:19px;letter-spacing:.13em;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.pill{border:1px solid #315c51;color:var(--green);background:#10231f;padding:6px 10px;border-radius:99px;font-size:11px}
+.grid{display:grid;grid-template-columns:220px minmax(300px,1fr) 280px;gap:16px}.panel{background:linear-gradient(180deg,#121c27,#0e151e);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 35px #0003}.eyebrow{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}.nav{display:grid;gap:7px}.nav button,.action{font:inherit;color:#b8c6d3;background:#101923;border:1px solid transparent;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer}.nav button:hover,.nav button.active{border-color:#32606a;background:#132832;color:#eafcff}.nav button span{display:inline-block;width:25px;color:var(--cyan);font-size:11px}.hint{font-size:11px;color:var(--muted);margin-top:16px;line-height:1.6}
+.center{display:grid;gap:16px}.screen-wrap{display:flex;align-items:center;justify-content:center;gap:28px;min-height:320px}.device{background:#050708;border:8px solid #26323b;border-radius:27px;padding:13px;box-shadow:0 16px 42px #0008}.oled{width:256px;height:256px;background:#020606;border:1px solid #18313a;color:#c9faff;padding:13px;font:11px/1.45 ui-monospace,Consolas,monospace;box-shadow:inset 0 0 24px #06313a;display:flex;flex-direction:column}.oled-head{display:flex;justify-content:space-between;border-bottom:1px solid #3d8992;padding-bottom:7px;font-weight:bold}.oled-title{margin:10px 0 7px;color:#75e8f4}.oled-line{display:flex;justify-content:space-between;margin:5px 0;gap:8px}.oled-line b{color:#8cf0b7;font-weight:500}.oled-foot{margin-top:auto;border-top:1px solid #3d8992;padding-top:7px;color:#75e8f4}.device-note{max-width:180px;color:var(--muted);font-size:12px}.device-note strong{display:block;color:var(--text);font-size:14px;margin-bottom:6px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#0b121a;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{color:var(--muted);display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.stat strong{font-size:18px;display:block;margin-top:5px}.ok{color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:8px}.action{border-color:#2a3c4b;text-align:center;padding:8px 12px}.action.primary{background:#15323a;border-color:#34717c;color:#bff7fc}.right{display:grid;align-content:start;gap:12px}.module{padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b121a}.module-top{display:flex;justify-content:space-between;align-items:center}.module strong{font-size:13px}.module p{margin:5px 0 0;color:var(--muted);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}.dot.pending{background:var(--amber)}.log{font:11px/1.7 ui-monospace,monospace;color:#9eb2c4;background:#080e14;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:72px}.log em{color:var(--cyan);font-style:normal}.footer{margin-top:18px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.grid{grid-template-columns:180px 1fr}.right{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.shell{padding:18px 12px}.grid{grid-template-columns:1fr}.nav{grid-template-columns:repeat(3,1fr)}.nav button{font-size:11px;padding:9px 7px}.nav button span{width:auto;margin-right:5px}.screen-wrap{flex-direction:column;gap:12px}.device-note{max-width:100%;text-align:center}.right{grid-template-columns:1fr 1fr}.oled{width:230px;height:230px}.footer{display:block}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand"><div class="logo">C6</div><div><h1>CRANET-C6</h1><p>Network diagnostics · ESP32-C6 · UI concept</p></div></div><div class="pill">● SOFTWARE PREVIEW</div></header>
+<div class="grid">
+<aside class="panel"><p class="eyebrow">Navegação</p><nav class="nav" id="nav">
+<button class="active" data-page="0"><span>01</span>Dashboard</button><button data-page="1"><span>02</span>Ethernet</button><button data-page="2"><span>03</span>Wi-Fi</button><button data-page="3"><span>04</span>Bluetooth LE</button><button data-page="4"><span>05</span>Armazenamento</button><button data-page="5"><span>06</span>Sistema</button>
+</nav><p class="hint">A navegação final será feita pelo teclado físico. Nesta pré-visualização podes usar os botões ou as teclas ← →.</p></aside>
+<section class="center">
+<div class="panel"><p class="eyebrow">Ecrã físico simulado · OLED 128 × 128</p><div class="screen-wrap"><div class="device"><div class="oled" id="oled">
+<div class="oled-head"><span>CRANET-C6</span><span id="pageNo">1/6</span></div><div class="oled-title" id="oledTitle">PAINEL PRINCIPAL</div>
+<div class="oled-line"><span>ETH</span><b>LINK OK</b></div><div class="oled-line"><span>IP</span><b>192.168.1.120</b></div><div class="oled-line"><span>Wi-Fi</span><b>8 redes</b></div><div class="oled-line"><span>BLE</span><b>3 devices</b></div><div class="oled-line"><span>microSD</span><b>PRONTA</b></div><div class="oled-foot">‹ MENU ›</div></div></div><div class="device-note"><strong id="screenHeading">Dashboard</strong><span id="screenDescription">Resumo do estado de todos os módulos ligados ao ESP32-C6.</span><p style="margin-top:12px">Interface pensada para o ecrã OLED monocromático de 1,5 polegadas.</p></div></div></div>
+<div class="panel"><p class="eyebrow">Ações de demonstração</p><div class="actions"><button class="action primary" id="wifiScan">Scan Wi-Fi</button><button class="action" id="bleScan">Scan BLE</button><button class="action" id="refresh">Atualizar painel</button></div><div class="log" id="log" style="margin-top:12px"><em>[BOOT]</em> CRANET-C6 iniciado<br><em>[ETH]</em> W5500 · DHCP OK<br><em>[SD]</em> Cartão pronto</div></div>
+<div class="stats"><div class="stat"><small>Ethernet</small><strong class="ok">Ligado</strong></div><div class="stat"><small>Wi-Fi</small><strong id="wifiStat">8 redes</strong></div><div class="stat"><small>Bluetooth LE</small><strong id="bleStat">3 dispositivos</strong></div><div class="stat"><small>MicroSD</small><strong class="ok">Pronta</strong></div></div>
+</section>
+<aside class="panel right"><div><p class="eyebrow">Módulos integrados</p></div>
+<div class="module"><div class="module-top"><strong>W5500 Ethernet</strong><span class="dot"></span></div><p>SPI partilhado · DHCP · DNS · link</p></div>
+<div class="module"><div class="module-top"><strong>Wi-Fi 6</strong><span class="dot"></span></div><p>Pesquisa de redes próximas</p></div>
+<div class="module"><div class="module-top"><strong>Bluetooth LE</strong><span class="dot"></span></div><p>Pesquisa de dispositivos BLE próximos</p></div>
+<div class="module"><div class="module-top"><strong>OLED SSD1327</strong><span class="dot"></span></div><p>I²C · 128 × 128 · menu principal</p></div>
+<div class="module"><div class="module-top"><strong>MicroSD</strong><span class="dot"></span></div><p>Registos e histórico de diagnóstico</p></div>
+<div class="module"><div class="module-top"><strong>Teclado físico</strong><span class="dot pending"></span></div><p>À espera da referência correta para definir GPIO</p></div>
+<div class="module"><div class="module-top"><strong>Bateria 1S2P</strong><span class="dot pending"></span></div><p>Monitorização requer divisor de tensão/entrada ADC</p></div>
+<div class="module"><div class="module-top"><strong>Alimentação 3,3 V</strong><span class="dot pending"></span></div><p>LM317 excluído · falta buck-boost adequado</p></div>
+</aside></div>
+<div class="footer"><span>Pré-visualização conceptual — valores de rede fictícios, não são leituras reais.</span><span>CRANET-C6 · PAP · firmware em desenvolvimento</span></div>
+</main>
+<script>
+const pages=[
+["PAINEL PRINCIPAL","Dashboard","Resumo do estado de todos os módulos ligados ao ESP32-C6.",[["ETH","LINK OK"],["IP","192.168.1.120"],["Wi-Fi","8 redes"],["BLE","3 devices"],["microSD","PRONTA"]]],
+["ETHERNET / W5500","Ethernet","Estado físico, DHCP, endereço IP e testes de conectividade.",[["Link","UP"],["DHCP","ATRIBUÍDO"],["IP","192.168.1.120"],["Gateway","192.168.1.1"],["DNS","1.1.1.1"]]],
+["WI-FI 6","Wi-Fi","Pesquisa de redes próximas e intensidade do sinal.",[["Radio","ATIVO"],["Redes","8 encontradas"],["Melhor sinal","-42 dBm"],["Ligação","NÃO LIGADO"],["Ação","SCAN"]]],
+["BLUETOOTH LE","Bluetooth LE","Pesquisa de dispositivos Bluetooth Low Energy próximos.",[["Radio","ATIVO"],["Devices","3 encontrados"],["Scan","CONCLUÍDO"],["Modo","ATIVO"],["Ação","SCAN"]]],
+["ARMAZENAMENTO","Armazenamento","Cartão microSD, ficheiros de registo e histórico.",[["microSD","MONTADA"],["Formato","FAT32"],["Ficheiro","cranet_log.txt"],["Registos","ATIVOS"],["Estado","OK"]]],
+["SISTEMA","Sistema","Estado do ESP32-C6, memória, autonomia e periféricos.",[["CPU","ESP32-C6"],["Heap","218 KB"],["Uptime","00:14:32"],["Bateria","SENSOR PENDENTE"],["Teclado","GPIO PENDENTE"]]]
+];
+let current=0,wifiCount=8,bleCount=3;
+function render(){
+ const p=pages[current];document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===current));
+ document.getElementById("screenHeading").textContent=p[1];document.getElementById("screenDescription").textContent=p[2];
+ const rows=p[3].map(pair=>'<div class="oled-line"><span>'+pair[0]+'</span><b>'+(pair[0]==="Redes"?wifiCount+" encontradas":pair[0]==="Devices"?bleCount+" encontrados":pair[1])+'</b></div>').join("");
+ document.getElementById("oled").innerHTML='<div class="oled-head"><span>CRANET-C6</span><span>'+(current+1)+'/6</span></div><div class="oled-title">'+p[0]+'</div>'+rows+'<div class="oled-foot">‹ MENU ›</div>';
+}
+function log(s){const el=document.getElementById("log");el.innerHTML+='<br><em>[DEMO]</em> '+s;el.scrollTop=el.scrollHeight;}
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(!b)return;current=+b.dataset.page;render()});
+document.getElementById("wifiScan").onclick=()=>{wifiCount=8+Math.floor(Math.random()*7);document.getElementById("wifiStat").textContent=wifiCount+" redes";log("Scan Wi-Fi concluído · "+wifiCount+" redes simuladas");if(current===2)render()};
+document.getElementById("bleScan").onclick=()=>{bleCount=2+Math.floor(Math.random()*8);document.getElementById("bleStat").textContent=bleCount+" dispositivos";log("Scan BLE concluído · "+bleCount+" dispositivos simulados");if(current===3)render()};
+document.getElementById("refresh").onclick=()=>{render();log("Painel atualizado")};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){current=(current+1)%6;render()}if(e.key==="ArrowLeft"){current=(current+5)%6;render()}});
+render();
+</script></body></html>
