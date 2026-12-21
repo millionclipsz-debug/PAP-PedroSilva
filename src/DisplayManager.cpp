@@ -60,7 +60,7 @@ void drawCard(uint8_t x, uint8_t y, uint8_t w, uint8_t h,
 void drawSignal(uint8_t y, const String& name, int rssi, bool secured) {
     display.setCursor(0, y);
     display.print(clipped(name, 14));
-    display.setCursor(96, y);
+    display.setCursor(90, y);
     display.print(rssi);
     display.setCursor(120, y);
     display.print(secured ? '*' : 'o');
@@ -70,7 +70,7 @@ void drawDashboard(bool ethernetReady, bool ethernetLink,
                    bool sdReady, int wifiCount, int bleCount,
                    uint32_t uptimeSeconds, uint32_t freeHeap) {
     drawHeader("OVERVIEW", DASHBOARD);
-    drawCard(0, 35, 62, 31, "ETHERNET", ethernetLink ? "LINK UP" : "NO LINK");
+    drawCard(0, 35, 62, 31, "ETHERNET", ethernetReady ? "DHCP OK" : (ethernetLink ? "LINK ONLY" : "NO LINK"));
     drawCard(66, 35, 62, 31, "WI-FI", String(wifiCount) + " FOUND");
     drawCard(0, 71, 62, 31, "BLUETOOTH", String(bleCount) + " FOUND");
     drawCard(66, 71, 62, 31, "STORAGE", sdReady ? "READY" : "OFFLINE");
@@ -84,7 +84,6 @@ void drawDashboard(bool ethernetReady, bool ethernetLink,
     display.print(F("RAM "));
     display.print(freeHeap / 1024);
     display.print(F(" KB"));
-    (void)ethernetReady;
 }
 
 void drawEthernet(bool ready, bool link, const String& ip,
