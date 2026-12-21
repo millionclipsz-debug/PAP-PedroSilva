@@ -3,6 +3,7 @@
 #include "BleManager.h"
 #include "cranet_config.h"
 #include <Wire.h>
+#include <string.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1327.h>
 
@@ -86,7 +87,7 @@ void drawDashboard(bool ethernetReady, bool ethernetLink, bool sdReady,
     drawHeader("PAINEL GERAL", DASHBOARD);
     display.drawRoundRect(0, 36, 128, 34, 5, WHITE);
     printAt(7, 41, "ETHERNET");
-    drawStatusPill(78, 39, ethernetReady ? "ONLINE" : (ethernetLink ? "SEM IP" : "OFFLINE"), ethernetReady || ethernetLink);
+    drawStatusPill(72, 39, ethernetReady ? "ONLINE" : (ethernetLink ? "SEM IP" : "OFFLINE"), ethernetReady || ethernetLink);
     printAt(7, 55, ethernetReady ? "REDE PRONTA" : (ethernetLink ? "A OBTER IP" : "CABO DESLIGADO"));
     drawMetricCard(0, 76, 61, "WI-FI", String(wifiCount) + " redes", wifiCount > 0);
     drawMetricCard(67, 76, 61, "BLUETOOTH", String(bleCount) + " disp.", bleCount > 0);
@@ -105,7 +106,7 @@ void drawEthernet(bool ready, bool link, const String& ip,
                   const String& gateway, const String& subnet, const String& dns) {
     drawHeader("ETHERNET", ETHERNET);
     drawStatusPill(2, 36, ready ? "LIGADO" : (link ? "SEM IP" : "SEM LINK"), ready || link);
-    drawKeyValue(55, "ENDERECO IP", ip);
+    drawKeyValue(55, "IP", ip);
     drawKeyValue(70, "GATEWAY", gateway);
     drawKeyValue(85, "MASCARA", subnet);
     drawKeyValue(100, "DNS", dns);
