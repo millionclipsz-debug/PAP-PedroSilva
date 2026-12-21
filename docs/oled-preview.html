@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRANET-C6 — Preview OLED físico</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--line:#263746;--muted:#91a3b4;--text:#eaf2f8;--cyan:#83eaf3;--green:#a4f3c1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#173342 0,transparent 55%),var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border:1px solid #34717c;border-radius:12px;background:#10252d;display:grid;place-items:center;color:var(--cyan);font-weight:800}.brand h1{font-size:18px;letter-spacing:.13em;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}.tag{border:1px solid #315c51;border-radius:99px;padding:6px 10px;color:var(--green);font-size:11px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}.panel{background:linear-gradient(180deg,#121c27,#0e151e);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 35px #0003}.eyebrow{margin:0 0 12px;color:var(--muted);font-size:10px;letter-spacing:.16em;text-transform:uppercase}.nav{display:grid;gap:7px}.nav button,.controls button{font:inherit;color:#c5d2dd;background:#101923;border:1px solid #2a3c4b;border-radius:9px;padding:9px 11px;text-align:left;cursor:pointer}.nav button.active,.nav button:hover,.controls button:hover{border-color:#4a9aa5;background:#132832;color:#efffff}.nav button span{display:inline-block;width:25px;color:var(--cyan);font:11px ui-monospace,monospace}.help{font-size:11px;color:var(--muted);line-height:1.6;margin:14px 0 0}
+.preview{display:grid;gap:14px}.screen-panel{text-align:center}.device{display:inline-block;background:linear-gradient(145deg,#29343d,#0c1116);padding:16px;border:1px solid #50616d;border-radius:25px;box-shadow:0 18px 45px #0009,inset 0 1px #ffffff20}.screen{display:block;width:min( min(100%,384px), 72vw);height:auto;aspect-ratio:1;background:#000;border:1px solid #34434b;image-rendering:pixelated;box-shadow:0 0 22px #9defff12}
+.screen-meta{margin-top:12px;color:var(--muted);font-size:12px}.screen-meta strong{color:var(--text)}.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}.controls button{text-align:center;padding:8px 13px}.controls .primary{background:#15323a;border-color:#34717c;color:#c7faff}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail{background:#0b121a;border:1px solid var(--line);border-radius:11px;padding:11px}.detail small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}.detail strong{display:block;margin-top:4px;font-size:13px}.note{color:var(--muted);font-size:11px;margin:0}.footer{margin-top:18px;color:var(--muted);font-size:11px}
+@media(max-width:680px){main{padding:18px 12px 32px}.layout{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.screen{width:min(72vw,384px)}.tag{display:none}}
+</style>
+</head>
+<body><main>
+<header class="top"><div class="brand"><div class="logo">C6</div><div><h1>CRANET-C6</h1><p>Simulador do ecrã OLED físico</p></div></div><div class="tag">SSD1327 · 128 × 128</div></header>
+<div class="layout">
+<aside class="panel"><p class="eyebrow">Páginas do firmware</p><nav class="nav" id="nav">
+<button class="active" data-page="0"><span>01</span>Painel geral</button>
+<button data-page="1"><span>02</span>Ethernet / W5500</button>
+<button data-page="2"><span>03</span>Scan Wi-Fi</button>
+<button data-page="3"><span>04</span>Bluetooth LE</button>
+<button data-page="4"><span>05</span>Armazenamento</button>
+<button data-page="5"><span>06</span>Sistema</button>
+</nav><p class="help">Seleciona uma página ou usa ← e →. A navegação simula as seis páginas atualmente implementadas no DisplayManager.cpp.</p></aside>
+<section class="preview">
+<div class="panel screen-panel"><p class="eyebrow">Vista ampliada — proporção 1:1</p><div class="device"><canvas id="oled" class="screen" width="128" height="128" aria-label="Simulação do ecrã OLED de 128 por 128 píxeis"></canvas></div><div class="screen-meta"><strong id="pageName">Painel geral</strong> · OLED monocromático · 1,5 polegadas</div>
+<div class="controls"><button id="prev">← Anterior</button><button class="primary" id="next">Seguinte →</button></div></div>
+<div class="details"><div class="detail"><small>Controlador</small><strong>SSD1327</strong></div><div class="detail"><small>Resolução</small><strong>128 × 128 px</strong></div><div class="detail"><small>Interface</small><strong>I²C · endereço 0x3C/0x3D</strong></div><div class="detail"><small>Renderização</small><strong>Layout do firmware atual</strong></div></div>
+<p class="note">Os valores apresentados são dados de demonstração. O preview reproduz as posições, linhas, cartões e textos definidos no firmware; não representa leituras reais do ESP32-C6.</p>
+</section>
+</div>
+<p class="footer">PAP · CRANET-C6 · Pré-visualização do painel físico — não é um dashboard web do dispositivo.</p>
+</main>
+<script>
+const pages=[
+{name:"Painel geral",title:"PAINEL GERAL",rows:[]},
+{name:"Ethernet / W5500",title:"ETHERNET / W5500",rows:[["LIGACAO","LIGADO"],["DHCP","ATRIBUIDO"],["IP","192.168.1.120"],["GATEWAY","192.168.1.1"],["MASCARA","255.255.255.0"],["DNS","1.1.1.1"]]},
+{name:"Scan Wi-Fi",title:"SCAN WI-FI",rows:[["Casa_5G","-42 *"],["TP-Link","-61 *"],["Guest_WiFi","-73 o"],["Rede_AP","-81 *"],["IoT_Net","-87 *"]]},
+{name:"Bluetooth LE",title:"BLUETOOTH LE",rows:[["Sensor BLE","-48"],["Headphones","-63"],["Device_03","-79"]]},
+{name:"Armazenamento",title:"ARMAZENAMENTO",rows:[["CARTAO","MONTADO"],["CAPAC.","14800 MB"],["FORMATO","FAT16 / FAT32"],["REGISTO","/cranet_log.txt"],["REGISTOS","ATIVOS"]]},
+{name:"Sistema",title:"ESTADO DO SISTEMA",rows:[["CHIP","ESP32-C6"],["TEMPO","872 s"],["RAM","218 KB"],["BATERIA","SEM SENSOR"],["ENTRADA","SERIAL / DEV"]]}
+];
+let page=0;
+const canvas=document.getElementById("oled"),ctx=canvas.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+function text(s,x,y){ctx.fillStyle="#fff";ctx.font="8px monospace";ctx.textBaseline="top";ctx.fillText(String(s),x,y);}
+function line(y){ctx.fillStyle="#fff";ctx.fillRect(0,y,128,1);}
+function clipped(s,n){s=String(s);return s.length<=n?s:s.slice(0,Math.max(0,n-1))+"~";}
+function header(title,index){ctx.fillStyle="#000";ctx.fillRect(0,0,128,128);text("CRANET",0,1);text(String(index+1).padStart(2,"0")+"/06",91,1);line(11);text(title,0,17);line(28);}
+function footer(){line(116);text("N/P MENU  W/B SCAN",0,119);}
+function row(y,label,value){text(label,0,y);text(clipped(value,13),50,y);}
+function card(x,y,w,h,label,value){ctx.strokeStyle="#fff";ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);text(label,x+4,y+3);text(clipped(value,Math.floor((w-8)/6)),x+4,y+16);}
+function render(){
+ const p=pages[page];header(p.title,page);
+ if(page===0){
+  card(0,35,62,31,"ETHERNET","IP OK");card(66,35,62,31,"WI-FI","8 REDES");
+  card(0,71,62,31,"BLUETOOTH","3 DISP.");card(66,71,62,31,"MICROSD","PRONTA");
+  text("TEMPO 0h 14m",0,106);text("RAM 218 KB",76,106);
+ }else if(page===1){p.rows.forEach((r,i)=>row(36+i*14,r[0],r[1]));}
+ else if(page===2){
+  p.rows.forEach((r,i)=>{text(clipped(r[0],14),0,36+i*15);text(r[1].split(" ")[0],90,36+i*15);text(r[1].includes("*")?"*":"o",120,36+i*15);});
+  text("8 redes (* protegida)",0,108);
+ }else if(page===3){
+  p.rows.forEach((r,i)=>{text(clipped(r[0],15),0,36+i*15);text(r[1],96,36+i*15);});
+  text("3 dispositivos",0,108);
+ }else{p.rows.forEach((r,i)=>row(38+i*16,r[0],r[1]));}
+ footer();
+ document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",i===page));
+ document.getElementById("pageName").textContent=p.name;
+}
+function go(n){page=(n+pages.length)%pages.length;render()}
+document.getElementById("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)go(Number(b.dataset.page))});
+document.getElementById("prev").onclick=()=>go(page-1);document.getElementById("next").onclick=()=>go(page+1);
+document.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(page-1);if(e.key==="ArrowRight")go(page+1)});
+render();
+</script></body></html>
